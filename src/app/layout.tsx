@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#d1692f",
+  themeColor: "#a23b2e",
   width: "device-width",
   initialScale: 1,
 };
@@ -27,16 +27,16 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className="h-full antialiased">
-      <body className="min-h-full flex flex-col bg-[#faf8f5] text-[#231f1a]">
+      <body className="min-h-full flex flex-col bg-[#f1e8d4] text-[#2a2319]">
         <Providers>
           <Navbar />
           <main className="flex-1">{children}</main>
-          <footer className="flex flex-col items-center gap-1.5 py-6 text-center text-xs text-[#6b6459]">
+          <footer className="flex flex-col items-center gap-1.5 py-6 text-center text-xs text-[#6b5a3f]">
             <span>EarnTogether — real signups, backend, and points ledger. Demo partner offers, real tracking.</span>
             <span className="flex gap-3">
-              <a href="/terms" className="hover:text-[#231f1a] hover:underline">Terms</a>
-              <a href="/privacy" className="hover:text-[#231f1a] hover:underline">Privacy</a>
-              <a href="/leaderboard" className="hover:text-[#231f1a] hover:underline">Leaderboard</a>
+              <a href="/terms" className="hover:text-[#2a2319] hover:underline">Terms</a>
+              <a href="/privacy" className="hover:text-[#2a2319] hover:underline">Privacy</a>
+              <a href="/leaderboard" className="hover:text-[#2a2319] hover:underline">Leaderboard</a>
             </span>
           </footer>
         </Providers>

@@ -87,28 +87,28 @@ export default function OffersPage() {
     <div className="mx-auto max-w-5xl px-5 py-10">
       <div className="mb-5 flex items-baseline justify-between">
         <h2 className="text-xl font-bold">Partner offers</h2>
-        <span className="text-[13.5px] text-[#6b6459]">{offers.length} partners available</span>
+        <span className="text-[13.5px] text-[#6b5a3f]">{offers.length} partners available</span>
       </div>
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {offers.map((o) => {
           const link = links.find((l) => l.offerId === o.id);
           return (
-            <div key={o.id} className="flex flex-col gap-2.5 rounded-2xl border border-[#ece6dd] bg-white p-5 shadow-[0_2px_10px_rgba(35,31,26,0.06),0_10px_30px_rgba(35,31,26,0.04)]">
+            <div key={o.id} className="flex flex-col gap-2.5 rounded-sm border border-[#2a2319]/15 bg-[#fbf6ea] p-5 shadow-[2px_3px_0_rgba(42,35,25,0.08)]">
               <div className="flex items-center gap-3">
                 <div
                   className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl font-extrabold text-white"
-                  style={{ background: o.color ?? "#d1692f" }}
+                  style={{ background: o.color ?? "#a23b2e" }}
                 >
                   {o.initials}
                 </div>
                 <div>
                   <h4 className="font-bold">{o.name}</h4>
-                  <div className="text-xs text-[#6b6459]">{o.category}</div>
+                  <div className="text-xs text-[#6b5a3f]">{o.category}</div>
                 </div>
               </div>
-              <p className="text-[13px] text-[#6b6459]">{o.description}</p>
-              <div className="flex items-center justify-between rounded-[9px] bg-[#e4f3ec] px-2.5 py-2 text-[13px] font-bold text-[#2f7d5e]">
+              <p className="text-[13px] text-[#6b5a3f]">{o.description}</p>
+              <div className="flex items-center justify-between rounded-[9px] bg-[#e2e8d2] px-2.5 py-2 text-[13px] font-bold text-[#1f4035]">
                 <span>You earn</span>
                 <span>{o.payoutLabel}</span>
               </div>
@@ -119,11 +119,11 @@ export default function OffersPage() {
                     <input
                       readOnly
                       value={linkUrl(link.code)}
-                      className="flex-1 rounded-[9px] border border-[#ece6dd] bg-[#faf8f5] px-2.5 py-2 text-xs text-[#6b6459]"
+                      className="flex-1 rounded-[9px] border border-[#e3d6b4] bg-[#f1e8d4] px-2.5 py-2 text-xs text-[#6b5a3f]"
                     />
                     <button
                       onClick={() => copyLink(link.code)}
-                      className="rounded-[9px] bg-[#231f1a] px-3 py-2 text-xs font-bold text-white hover:bg-black"
+                      className="rounded-[9px] bg-[#2a2319] px-3 py-2 text-xs font-bold text-white hover:bg-black"
                     >
                       Copy
                     </button>
@@ -132,21 +132,21 @@ export default function OffersPage() {
                     href={`/r/${link.code}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="rounded-[10px] border border-dashed border-[#ece6dd] py-2 text-center text-xs font-semibold text-[#6b6459] hover:border-[#2f7d5e] hover:text-[#2f7d5e]"
+                    className="rounded-[10px] border border-dashed border-[#e3d6b4] py-2 text-center text-xs font-semibold text-[#6b5a3f] hover:border-[#1f4035] hover:text-[#1f4035]"
                   >
                     Open my link (tracks a real click)
                   </a>
-                  <div className="flex justify-between text-xs text-[#6b6459]">
+                  <div className="flex justify-between text-xs text-[#6b5a3f]">
                     <span>{link.clicks} click(s)</span>
                     <span>{link.conversions} joined</span>
-                    <span className="font-bold text-[#231f1a]">{link.pointsEarned} pts</span>
+                    <span className="font-bold text-[#2a2319]">{link.pointsEarned} pts</span>
                   </div>
                 </>
               ) : (
                 <button
                   onClick={() => getLink(o.id)}
                   disabled={creating === o.id}
-                  className="rounded-[10px] bg-[#d1692f] py-2.5 text-[13.5px] font-bold text-white hover:bg-[#b24f1d] disabled:opacity-60"
+                  className="rounded-[10px] bg-[#a23b2e] py-2.5 text-[13.5px] font-bold text-white hover:bg-[#7e2a20] disabled:opacity-60"
                 >
                   {creating === o.id ? "Creating…" : "Get my referral link"}
                 </button>
@@ -157,7 +157,7 @@ export default function OffersPage() {
       </div>
 
       {toast && (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 rounded-xl bg-[#231f1a] px-5 py-3 text-sm font-semibold text-white shadow-lg">
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 rounded-xl bg-[#2a2319] px-5 py-3 text-sm font-semibold text-white shadow-lg">
           {toast}
         </div>
       )}

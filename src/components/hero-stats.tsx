@@ -13,8 +13,8 @@ export default function HeroStats({ stats }: { stats: Stats }) {
     if (cardRef.current) {
       gsap.fromTo(
         cardRef.current,
-        { opacity: 0, y: 24, scale: 0.97 },
-        { opacity: 1, y: 0, scale: 1, duration: 0.6, ease: "power3.out" }
+        { opacity: 0, y: 16 },
+        { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }
       );
     }
     const values = [stats.users, stats.conversions, stats.pointsAwarded];
@@ -41,16 +41,29 @@ export default function HeroStats({ stats }: { stats: Stats }) {
   ];
 
   return (
-    <div ref={cardRef} className="rounded-[20px] border border-[#ece6dd] bg-white p-6 shadow-[0_2px_10px_rgba(35,31,26,0.06),0_10px_30px_rgba(35,31,26,0.04)]">
-      <div className="mb-1 text-xs font-bold tracking-wide text-[#6b6459] uppercase">Live platform stats</div>
+    <div
+      ref={cardRef}
+      className="perforated-top relative rounded-sm border border-[#2a2319]/15 bg-[#fbf6ea] px-6 pt-8 pb-6 shadow-[2px_3px_0_rgba(42,35,25,0.08)]"
+    >
+      <div
+        className="absolute -top-3 -right-3 flex h-16 w-16 rotate-[9deg] items-center justify-center rounded-full border-[1.5px] border-[#a23b2e] text-center text-[8.5px] leading-tight font-bold tracking-wide text-[#a23b2e]"
+        style={{ fontFamily: "Georgia, serif" }}
+        aria-hidden="true"
+      >
+        ZERO
+        <br />
+        FEE
+      </div>
+
+      <div className="font-ledger mb-3 text-[13px] text-[#6b5a3f]">Ledger — live totals</div>
       {rows.map((row) => (
-        <div key={row.key} className="flex items-center justify-between border-b border-dashed border-[#ece6dd] py-3 last:border-none">
-          <span className="text-[13.5px] text-[#6b6459]">{row.label}</span>
+        <div key={row.key} className="flex items-baseline justify-between border-b border-dashed border-[#2a2319]/20 py-2.5 last:border-none">
+          <span className="text-[13.5px] text-[#6b5a3f]">{row.label}</span>
           <span
             ref={(el) => {
               counterRefs.current[row.key] = el;
             }}
-            className="text-lg font-extrabold"
+            className="font-mono-ledger text-lg font-bold text-[#2a2319]"
           >
             0
           </span>

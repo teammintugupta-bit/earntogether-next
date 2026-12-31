@@ -32,9 +32,9 @@ function LoginForm() {
 
   return (
     <div className="mx-auto max-w-[420px] px-5 py-14">
-      <div className="rounded-[20px] border border-[#ece6dd] bg-white p-7 text-center shadow-[0_2px_10px_rgba(35,31,26,0.06),0_10px_30px_rgba(35,31,26,0.04)]">
+      <div className="perforated-top rounded-sm border border-[#2a2319]/15 bg-[#fbf6ea] p-7 text-center shadow-[2px_3px_0_rgba(42,35,25,0.08)]">
         <h2 className="mb-1.5 text-xl font-bold">Log in</h2>
-        <p className="mb-5 text-sm text-[#6b6459]">
+        <p className="mb-5 text-sm text-[#6b5a3f]">
           {justCreated ? "Account created — log in to start earning." : "Welcome back."}
         </p>
         <form onSubmit={handleSubmit} className="flex flex-col gap-3 text-left">
@@ -43,7 +43,7 @@ function LoginForm() {
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
             placeholder="Mobile number"
-            className="rounded-[10px] border border-[#ece6dd] px-3.5 py-3 text-sm"
+            className="rounded-[10px] border border-[#e3d6b4] px-3.5 py-3 text-sm"
           />
           <input
             required
@@ -51,20 +51,20 @@ function LoginForm() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="Password"
-            className="rounded-[10px] border border-[#ece6dd] px-3.5 py-3 text-sm"
+            className="rounded-[10px] border border-[#e3d6b4] px-3.5 py-3 text-sm"
           />
           {error && <p className="text-sm font-medium text-red-600">{error}</p>}
           <button
             disabled={loading}
-            className="mt-1 rounded-xl bg-[#d1692f] py-3 font-bold text-white hover:bg-[#b24f1d] disabled:opacity-60"
+            className="mt-1 rounded-xl bg-[#a23b2e] py-3 font-bold text-white hover:bg-[#7e2a20] disabled:opacity-60"
           >
             {loading ? "Logging in…" : "Log in"}
           </button>
         </form>
         <GoogleButton />
-        <p className="mt-4 text-sm text-[#6b6459]">
+        <p className="mt-4 text-sm text-[#6b5a3f]">
           New here?{" "}
-          <Link href="/signup" className="font-semibold text-[#d1692f]">
+          <Link href="/signup" className="font-semibold text-[#a23b2e]">
             Create a profile
           </Link>
         </p>

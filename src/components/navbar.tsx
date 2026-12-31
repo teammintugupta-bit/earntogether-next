@@ -33,22 +33,22 @@ export default function Navbar() {
   }, [status, pathname]);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-[#ece6dd] bg-[#faf8f5]/90 backdrop-blur">
+    <header className="sticky top-0 z-50 border-b border-[#e3d6b4] bg-[#f1e8d4]/90 backdrop-blur">
       <nav className="mx-auto flex max-w-5xl items-center justify-between px-5 py-3.5">
-        <Link href="/" className="flex items-center gap-2.5 font-extrabold text-[19px] text-[#231f1a]">
-          <span className="flex h-8 w-8 items-center justify-center rounded-[9px] bg-[#2f7d5e] text-[13px] font-extrabold text-[#ffd9ba]">
+        <Link href="/" className="flex items-center gap-2.5 font-extrabold text-[19px] text-[#2a2319]">
+          <span className="flex h-8 w-8 items-center justify-center rounded-[9px] bg-[#1f4035] text-[13px] font-extrabold text-[#ffd9ba]">
             ET
           </span>
           EarnTogether
         </Link>
 
-        <div className="hidden gap-1 rounded-full border border-[#ece6dd] bg-white p-1 sm:flex">
+        <div className="hidden gap-1 rounded-full border border-[#e3d6b4] bg-white p-1 sm:flex">
           {LINKS.map((l) => (
             <Link
               key={l.href}
               href={l.href}
               className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
-                pathname === l.href ? "bg-[#d1692f] text-white" : "text-[#6b6459] hover:text-[#231f1a]"
+                pathname === l.href ? "bg-[#a23b2e] text-white" : "text-[#6b5a3f] hover:text-[#2a2319]"
               }`}
             >
               {l.label}
@@ -59,35 +59,35 @@ export default function Navbar() {
         <div className="flex items-center gap-2">
           {status === "authenticated" ? (
             <>
-              <span className="whitespace-nowrap rounded-full bg-[#e4f3ec] px-3.5 py-1.5 text-sm font-bold text-[#2f7d5e]">
+              <span className="whitespace-nowrap rounded-full bg-[#e2e8d2] px-3.5 py-1.5 text-sm font-bold text-[#1f4035]">
                 ★ {points ?? "…"} pts
               </span>
               <button
                 onClick={() => signOut({ callbackUrl: "/" })}
-                className="rounded-full border border-[#ece6dd] px-3.5 py-1.5 text-sm font-semibold text-[#6b6459] hover:border-[#d1692f] hover:text-[#231f1a]"
+                className="rounded-full border border-[#e3d6b4] px-3.5 py-1.5 text-sm font-semibold text-[#6b5a3f] hover:border-[#a23b2e] hover:text-[#2a2319]"
               >
                 Sign out
               </button>
             </>
           ) : (
             <>
-              <Link href="/login" className="rounded-full px-3.5 py-1.5 text-sm font-semibold text-[#6b6459] hover:text-[#231f1a]">
+              <Link href="/login" className="rounded-full px-3.5 py-1.5 text-sm font-semibold text-[#6b5a3f] hover:text-[#2a2319]">
                 Log in
               </Link>
-              <Link href="/signup" className="rounded-full bg-[#d1692f] px-4 py-1.5 text-sm font-bold text-white hover:bg-[#b24f1d]">
+              <Link href="/signup" className="rounded-full bg-[#a23b2e] px-4 py-1.5 text-sm font-bold text-white hover:bg-[#7e2a20]">
                 Sign up
               </Link>
             </>
           )}
         </div>
       </nav>
-      <div className="flex justify-center gap-1 border-t border-[#ece6dd] bg-white px-2 py-1.5 sm:hidden">
+      <div className="flex justify-center gap-1 border-t border-[#e3d6b4] bg-white px-2 py-1.5 sm:hidden">
         {LINKS.map((l) => (
           <Link
             key={l.href}
             href={l.href}
             className={`rounded-full px-3 py-1.5 text-xs font-semibold ${
-              pathname === l.href ? "bg-[#d1692f] text-white" : "text-[#6b6459]"
+              pathname === l.href ? "bg-[#a23b2e] text-white" : "text-[#6b5a3f]"
             }`}
           >
             {l.label}

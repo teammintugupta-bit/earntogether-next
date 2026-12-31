@@ -5,30 +5,27 @@ import LiveHeroStats, { LiveStatsBanner } from "@/components/live-hero-stats";
 export default function HomePage() {
   return (
     <div className="mx-auto max-w-5xl px-5 pb-20">
-      <div className="grid gap-10 pt-12 pb-6 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
+      <div className="grid gap-10 pt-12 pb-6 lg:grid-cols-[1.1fr_0.9fr] lg:items-start">
         <div>
-          <span className="mb-4 inline-block rounded-full bg-[#fdece0] px-3 py-1.5 text-[12.5px] font-bold tracking-wide text-[#b24f1d]">
-            NO INVESTMENT · WORK FROM HOME
-          </span>
-          <h1 className="mb-3.5 text-[2.5rem] leading-[1.1] font-extrabold tracking-tight">
-            Earn by sharing offers people already want.
+          <h1 className="font-ledger mb-4 text-[2.7rem] leading-[1.12] font-bold tracking-tight text-[#2a2319]">
+            A passbook for the money you make referring people.
           </h1>
-          <p className="mb-6 max-w-md text-[16.5px] text-[#6b6459]">
-            Pick a partner offer, get your personal link, and share it on WhatsApp, Instagram or with your
-            neighbours. Every real signup through your link earns you points you can redeem for cash.
+          <p className="mb-7 max-w-md text-[16.5px] leading-relaxed text-[#6b5a3f]">
+            Pick a partner offer, get a personal link, and share it on WhatsApp or with your neighbours. Every
+            real signup is entered in your ledger the moment it happens — no waiting, no guessing.
           </p>
           <div className="flex flex-wrap gap-3">
             <Link
               href="/offers"
-              className="rounded-xl bg-[#d1692f] px-6 py-3.5 font-bold text-white shadow-[0_6px_16px_rgba(209,105,47,0.3)] hover:bg-[#b24f1d]"
+              className="rounded-[4px] bg-[#a23b2e] px-6 py-3.5 font-bold text-[#f3ddd3] hover:bg-[#7e2a20]"
             >
               Browse offers
             </Link>
             <Link
               href="/dashboard"
-              className="rounded-xl border border-[#ece6dd] bg-white px-6 py-3.5 font-bold hover:border-[#d1692f]"
+              className="rounded-[4px] border border-[#2a2319]/20 px-6 py-3.5 font-bold text-[#2a2319] hover:border-[#2a2319]/50"
             >
-              See my earnings
+              Open my ledger
             </Link>
           </div>
         </div>
@@ -38,10 +35,12 @@ export default function HomePage() {
         </Suspense>
       </div>
 
-      <div className="mt-12 grid gap-4 md:grid-cols-3">
-        <Step num={1} title="Pick an offer" desc="Choose from shopping, finance, insurance or learning partners that suit the people you know." />
-        <Step num={2} title="Share your link" desc="Every offer gives you a unique tracked link. Clicks and signups are logged in real time." />
-        <Step num={3} title="Earn & redeem" desc="When someone joins through your link, points land in your wallet. Convert to cash whenever you like." />
+      <div className="mt-14 border-t border-[#2a2319]/15 pt-10">
+        <div className="grid gap-x-10 gap-y-8 md:grid-cols-3">
+          <Step n="01" title="Pick an offer" desc="Choose from shopping, finance, insurance or learning partners that suit the people you know." />
+          <Step n="02" title="Share your link" desc="Every offer gives you a unique tracked link. Clicks and signups are logged the moment they happen." />
+          <Step n="03" title="Earn & redeem" desc="When someone joins through your link, it's entered in your ledger. Convert the balance to cash whenever you like." />
+        </div>
       </div>
 
       <Suspense fallback={null}>
@@ -52,19 +51,17 @@ export default function HomePage() {
 }
 
 function StatsPlaceholder() {
-  return (
-    <div className="h-[220px] animate-pulse rounded-[20px] border border-[#ece6dd] bg-white" />
-  );
+  return <div className="h-[260px] animate-pulse rounded-sm border border-[#2a2319]/15 bg-[#e3d6b4]/40" />;
 }
 
-function Step({ num, title, desc }: { num: number; title: string; desc: string }) {
+function Step({ n, title, desc }: { n: string; title: string; desc: string }) {
   return (
-    <div className="rounded-2xl border border-[#ece6dd] bg-white p-5">
-      <div className="mb-3.5 flex h-8.5 w-8.5 items-center justify-center rounded-[10px] bg-[#fdece0] font-extrabold text-[#b24f1d]">
-        {num}
+    <div className="flex gap-4">
+      <span className="font-mono-ledger shrink-0 text-sm text-[#a23b2e]">{n}</span>
+      <div>
+        <h3 className="font-ledger mb-1 font-bold text-[#2a2319]">{title}</h3>
+        <p className="text-sm leading-relaxed text-[#6b5a3f]">{desc}</p>
       </div>
-      <h3 className="mb-1.5 font-bold">{title}</h3>
-      <p className="text-sm text-[#6b6459]">{desc}</p>
     </div>
   );
 }
