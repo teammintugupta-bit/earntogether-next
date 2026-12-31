@@ -1,0 +1,26 @@
+import { NextResponse } from "next/server";
+import { db } from "@/db";
+import { pointsLedger, redemptions } from "@/db/schema";
+import { eq, desc } from "drizzle-orm";
+import { requireUserId, getPointsBalance } from "@/lib/current-user";
+
+export async function GET() {
+  const userId = await requireUserId();
+  if (!userId) return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
+
+  const balance = await getPointsBalance(userId);
+  const history = await db
+    .select()
+    .from(pointsLedger)
+    .where(eq(pointsLedger.userId, userId))
+    .orderBy(desc(pointsLedger.createdAt))
+    .limit(25);
+  const redemptionHistory = await db
+    .select()
+    .from(redemptions)
+    .where(eq(redemptions.userId, userId))
+    .orderBy(desc(redemptions.createdAt))
+    .limit(25);
+
+  return NextResponse.json({ balance, history, redemptions: redemptionHistory });
+}

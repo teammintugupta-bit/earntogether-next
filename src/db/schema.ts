@@ -1,0 +1,142 @@
+import {
+  mysqlTable,
+  serial,
+  varchar,
+  int,
+  text,
+  timestamp,
+  mysqlEnum,
+  decimal,
+  index,
+} from "drizzle-orm/mysql-core";
+import { relations } from "drizzle-orm";
+
+// ---------- Users ----------
+export const users = mysqlTable("users", {
+  id: int("id").autoincrement().primaryKey(),
+  name: varchar("name", { length: 120 }).notNull(),
+  phone: varchar("phone", { length: 20 }).notNull().unique(),
+  passwordHash: varchar("password_hash", { length: 255 }).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const usersRelations = relations(users, ({ many }) => ({
+  links: many(referralLinks),
+  ledgerEntries: many(pointsLedger),
+  redemptions: many(redemptions),
+}));
+
+// ---------- Offers (partner programs people can refer) ----------
+export const offers = mysqlTable("offers", {
+  id: varchar("id", { length: 40 }).primaryKey(),
+  name: varchar("name", { length: 120 }).notNull(),
+  category: varchar("category", { length: 80 }).notNull(),
+  description: text("description"),
+  color: varchar("color", { length: 20 }),
+  initials: varchar("initials", { length: 4 }),
+  pointsPerConversion: int("points_per_conversion").notNull(),
+  payoutLabel: varchar("payout_label", { length: 60 }),
+});
+
+export const offersRelations = relations(offers, ({ many }) => ({
+  links: many(referralLinks),
+}));
+
+// ---------- Referral links: one per (user, offer) ----------
+export const referralLinks = mysqlTable(
+  "referral_links",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    userId: int("user_id").notNull(),
+    offerId: varchar("offer_id", { length: 40 }).notNull(),
+    code: varchar("code", { length: 32 }).notNull().unique(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => ({
+    userIdx: index("user_idx").on(table.userId),
+    offerIdx: index("offer_idx").on(table.offerId),
+  })
+);
+
+export const referralLinksRelations = relations(referralLinks, ({ one, many }) => ({
+  user: one(users, { fields: [referralLinks.userId], references: [users.id] }),
+  offer: one(offers, { fields: [referralLinks.offerId], references: [offers.id] }),
+  clicks: many(clicks),
+  conversions: many(conversions),
+}));
+
+// ---------- Clicks: every time someone opens a referral link ----------
+export const clicks = mysqlTable(
+  "clicks",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    linkId: int("link_id").notNull(),
+    ip: varchar("ip", { length: 64 }),
+    userAgent: varchar("user_agent", { length: 255 }),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => ({
+    linkIdx: index("link_idx").on(table.linkId),
+  })
+);
+
+export const clicksRelations = relations(clicks, ({ one }) => ({
+  link: one(referralLinks, { fields: [clicks.linkId], references: [referralLinks.id] }),
+}));
+
+// ---------- Conversions: a click that turned into a real signup ----------
+export const conversions = mysqlTable(
+  "conversions",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    linkId: int("link_id").notNull(),
+    pointsAwarded: int("points_awarded").notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => ({
+    linkIdx: index("conv_link_idx").on(table.linkId),
+  })
+);
+
+export const conversionsRelations = relations(conversions, ({ one }) => ({
+  link: one(referralLinks, { fields: [conversions.linkId], references: [referralLinks.id] }),
+}));
+
+// ---------- Points ledger: append-only log of every points change ----------
+export const pointsLedger = mysqlTable(
+  "points_ledger",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    userId: int("user_id").notNull(),
+    change: int("change").notNull(), // positive = earned, negative = redeemed
+    reason: varchar("reason", { length: 160 }),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => ({
+    userIdx: index("ledger_user_idx").on(table.userId),
+  })
+);
+
+export const pointsLedgerRelations = relations(pointsLedger, ({ one }) => ({
+  user: one(users, { fields: [pointsLedger.userId], references: [users.id] }),
+}));
+
+// ---------- Redemptions ----------
+export const redemptions = mysqlTable(
+  "redemptions",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    userId: int("user_id").notNull(),
+    points: int("points").notNull(),
+    inrAmount: decimal("inr_amount", { precision: 10, scale: 2 }).notNull(),
+    status: mysqlEnum("status", ["processed", "pending", "failed"]).default("processed").notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => ({
+    userIdx: index("redeem_user_idx").on(table.userId),
+  })
+);
+
+export const redemptionsRelations = relations(redemptions, ({ one }) => ({
+  user: one(users, { fields: [redemptions.userId], references: [users.id] }),
+}));
