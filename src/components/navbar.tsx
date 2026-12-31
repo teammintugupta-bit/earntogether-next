@@ -35,8 +35,10 @@ export default function Navbar() {
   return (
     <header className="sticky top-0 z-50 border-b border-[#ece6dd] bg-[#faf8f5]/90 backdrop-blur">
       <nav className="mx-auto flex max-w-5xl items-center justify-between px-5 py-3.5">
-        <Link href="/" className="flex items-center gap-2 font-extrabold text-[19px] text-[#231f1a]">
-          <span className="inline-block h-2.5 w-2.5 rounded-full bg-[#d1692f]" />
+        <Link href="/" className="flex items-center gap-2.5 font-extrabold text-[19px] text-[#231f1a]">
+          <span className="flex h-8 w-8 items-center justify-center rounded-[9px] bg-[#2f7d5e] text-[13px] font-extrabold text-[#ffd9ba]">
+            ET
+          </span>
           EarnTogether
         </Link>
 
