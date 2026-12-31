@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Suspense } from "react";
 import GoogleButton from "@/components/google-button";
+import PasswordInput from "@/components/password-input";
 
 function LoginForm() {
   const router = useRouter();
@@ -45,14 +46,7 @@ function LoginForm() {
             placeholder="Mobile number"
             className="rounded-[10px] border border-[#e3d6b4] px-3.5 py-3 text-sm"
           />
-          <input
-            required
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="Password"
-            className="rounded-[10px] border border-[#e3d6b4] px-3.5 py-3 text-sm"
-          />
+          <PasswordInput value={password} onChange={setPassword} autoComplete="current-password" />
           {error && <p className="text-sm font-medium text-red-600">{error}</p>}
           <button
             disabled={loading}

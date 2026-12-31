@@ -4,6 +4,7 @@ import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import GoogleButton from "@/components/google-button";
+import PasswordInput from "@/components/password-input";
 
 function SignupForm() {
   const router = useRouter();
@@ -61,14 +62,12 @@ function SignupForm() {
             placeholder="Mobile number (e.g. 9876543210)"
             className="rounded-[10px] border border-[#e3d6b4] px-3.5 py-3 text-sm"
           />
-          <input
-            required
-            type="password"
-            minLength={6}
+          <PasswordInput
             value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            onChange={setPassword}
             placeholder="Password (min 6 characters)"
-            className="rounded-[10px] border border-[#e3d6b4] px-3.5 py-3 text-sm"
+            autoComplete="new-password"
+            minLength={6}
           />
           {error && <p className="text-sm font-medium text-red-600">{error}</p>}
           <button
