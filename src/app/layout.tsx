@@ -31,8 +31,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Providers>
           <Navbar />
           <main className="flex-1">{children}</main>
-          <footer className="py-6 text-center text-xs text-[#6b6459]">
-            EarnTogether — real signups, backend, and points ledger. Demo partner offers, real tracking.
+          <footer className="flex flex-col items-center gap-1.5 py-6 text-center text-xs text-[#6b6459]">
+            <span>EarnTogether — real signups, backend, and points ledger. Demo partner offers, real tracking.</span>
+            <span className="flex gap-3">
+              <a href="/terms" className="hover:text-[#231f1a] hover:underline">Terms</a>
+              <a href="/privacy" className="hover:text-[#231f1a] hover:underline">Privacy</a>
+              <a href="/leaderboard" className="hover:text-[#231f1a] hover:underline">Leaderboard</a>
+            </span>
           </footer>
         </Providers>
       </body>

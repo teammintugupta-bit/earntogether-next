@@ -13,13 +13,20 @@ const TIERS = [
 export default function WalletPage() {
   const { status } = useSession();
   const [balance, setBalance] = useState<number | null>(null);
+  const [upiId, setUpiId] = useState<string | null>(null);
+  const [upiInput, setUpiInput] = useState("");
+  const [savingUpi, setSavingUpi] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [redeeming, setRedeeming] = useState<number | null>(null);
 
   const load = useCallback(async () => {
     if (status !== "authenticated") return;
     const res = await fetch("/api/wallet");
-    if (res.ok) setBalance((await res.json()).balance);
+    if (res.ok) {
+      const d = await res.json();
+      setBalance(d.balance);
+      setUpiId(d.upiId);
+    }
   }, [status]);
 
   useEffect(() => {
@@ -28,9 +35,27 @@ export default function WalletPage() {
 
   useEffect(() => {
     if (!toast) return;
-    const t = setTimeout(() => setToast(null), 2400);
+    const t = setTimeout(() => setToast(null), 2600);
     return () => clearTimeout(t);
   }, [toast]);
+
+  async function saveUpi(e: React.FormEvent) {
+    e.preventDefault();
+    setSavingUpi(true);
+    const res = await fetch("/api/profile", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ upiId: upiInput.trim() }),
+    });
+    const data = await res.json();
+    setSavingUpi(false);
+    if (res.ok) {
+      setToast("UPI ID saved");
+      load();
+    } else {
+      setToast(data.error ?? "Could not save UPI ID");
+    }
+  }
 
   async function redeem(pts: number, inr: number) {
     setRedeeming(pts);
@@ -42,7 +67,7 @@ export default function WalletPage() {
     const data = await res.json();
     setRedeeming(null);
     if (res.ok) {
-      setToast(`Redeemed ₹${inr} — would be sent to your UPI in a live version`);
+      setToast(`Redemption of ₹${inr} to ${data.upiId} is now pending processing`);
       load();
     } else {
       setToast(data.error ?? "Could not redeem");
@@ -83,6 +108,29 @@ export default function WalletPage() {
         </div>
       </div>
 
+      <div className="mt-6 rounded-2xl border border-[#ece6dd] bg-white p-5">
+        <h3 className="mb-1 font-bold">Payout UPI ID</h3>
+        <p className="mb-3 text-[13px] text-[#6b6459]">
+          {upiId
+            ? `Redemptions will be sent to ${upiId}.`
+            : "Add your UPI ID so redemptions can be paid out to you."}
+        </p>
+        <form onSubmit={saveUpi} className="flex gap-1.5">
+          <input
+            value={upiInput}
+            onChange={(e) => setUpiInput(e.target.value)}
+            placeholder={upiId ?? "yourname@okaxis"}
+            className="flex-1 rounded-[9px] border border-[#ece6dd] px-3 py-2.5 text-sm"
+          />
+          <button
+            disabled={savingUpi || !upiInput.trim()}
+            className="rounded-[9px] bg-[#231f1a] px-4 py-2.5 text-sm font-bold text-white disabled:opacity-60"
+          >
+            {savingUpi ? "Saving…" : upiId ? "Update" : "Save"}
+          </button>
+        </form>
+      </div>
+
       <h3 className="mt-9 mb-3.5 text-lg font-bold">Redeem</h3>
       <div className="grid gap-3.5 sm:grid-cols-3">
         {TIERS.map((t) => (
@@ -99,6 +147,10 @@ export default function WalletPage() {
           </div>
         ))}
       </div>
+      <p className="mt-3 text-center text-xs text-[#6b6459]">
+        Redemptions are marked pending until manually processed to your UPI ID while real payout
+        integration is being set up.
+      </p>
 
       {toast && (
         <div className="fixed bottom-6 left-1/2 -translate-x-1/2 rounded-xl bg-[#231f1a] px-5 py-3 text-sm font-semibold text-white shadow-lg">

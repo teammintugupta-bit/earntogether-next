@@ -12,18 +12,49 @@ import {
 import { relations } from "drizzle-orm";
 
 // ---------- Users ----------
-export const users = mysqlTable("users", {
-  id: int("id").autoincrement().primaryKey(),
-  name: varchar("name", { length: 120 }).notNull(),
-  phone: varchar("phone", { length: 20 }).notNull().unique(),
-  passwordHash: varchar("password_hash", { length: 255 }).notNull(),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-});
+export const users = mysqlTable(
+  "users",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    name: varchar("name", { length: 120 }).notNull(),
+    phone: varchar("phone", { length: 20 }).notNull().unique(),
+    passwordHash: varchar("password_hash", { length: 255 }).notNull(),
+    referralCode: varchar("referral_code", { length: 16 }).notNull().unique(),
+    referredBy: int("referred_by"),
+    upiId: varchar("upi_id", { length: 80 }),
+    currentStreak: int("current_streak").default(0).notNull(),
+    longestStreak: int("longest_streak").default(0).notNull(),
+    lastCheckinAt: timestamp("last_checkin_at"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => ({
+    referredByIdx: index("referred_by_idx").on(table.referredBy),
+  })
+);
 
 export const usersRelations = relations(users, ({ many }) => ({
   links: many(referralLinks),
   ledgerEntries: many(pointsLedger),
   redemptions: many(redemptions),
+}));
+
+// ---------- Daily check-ins ----------
+export const checkins = mysqlTable(
+  "checkins",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    userId: int("user_id").notNull(),
+    day: varchar("day", { length: 10 }).notNull(), // YYYY-MM-DD
+    pointsAwarded: int("points_awarded").notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => ({
+    userDayIdx: index("checkin_user_day_idx").on(table.userId, table.day),
+  })
+);
+
+export const checkinsRelations = relations(checkins, ({ one }) => ({
+  user: one(users, { fields: [checkins.userId], references: [users.id] }),
 }));
 
 // ---------- Offers (partner programs people can refer) ----------
@@ -91,6 +122,7 @@ export const conversions = mysqlTable(
     id: int("id").autoincrement().primaryKey(),
     linkId: int("link_id").notNull(),
     pointsAwarded: int("points_awarded").notNull(),
+    ip: varchar("ip", { length: 64 }),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
   (table) => ({

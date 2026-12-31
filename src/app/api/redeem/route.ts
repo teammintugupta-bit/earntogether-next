@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
-import { pointsLedger, redemptions } from "@/db/schema";
+import { users, pointsLedger, redemptions } from "@/db/schema";
+import { eq } from "drizzle-orm";
 import { requireUserId, getPointsBalance } from "@/lib/current-user";
 
 const REDEEM_OPTIONS: Record<number, number> = {
@@ -12,6 +13,15 @@ const REDEEM_OPTIONS: Record<number, number> = {
 export async function POST(req: NextRequest) {
   const userId = await requireUserId();
   if (!userId) return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
+
+  const [user] = await db.select().from(users).where(eq(users.id, userId)).limit(1);
+  if (!user) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  if (!user.upiId) {
+    return NextResponse.json(
+      { error: "Add a UPI ID in your wallet before redeeming", code: "NO_UPI" },
+      { status: 400 }
+    );
+  }
 
   const body = await req.json().catch(() => null);
   const points = Number(body?.points);
@@ -26,7 +36,9 @@ export async function POST(req: NextRequest) {
   }
 
   await db.insert(pointsLedger).values({ userId, change: -points, reason: `Redeemed for ₹${inrAmount}` });
-  await db.insert(redemptions).values({ userId, points, inrAmount: String(inrAmount), status: "processed" });
+  // Marked "pending" until a real payout provider (e.g. Razorpay/Cashfree
+  // payouts) is wired up and the transfer to the user's UPI ID is confirmed.
+  await db.insert(redemptions).values({ userId, points, inrAmount: String(inrAmount), status: "pending" });
 
-  return NextResponse.json({ ok: true, inrAmount });
+  return NextResponse.json({ ok: true, inrAmount, upiId: user.upiId });
 }

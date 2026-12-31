@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
 
@@ -13,16 +13,63 @@ type LinkRow = {
   pointsEarned: number;
 };
 
+type Profile = {
+  referralCode: string;
+  upiId: string | null;
+  currentStreak: number;
+  longestStreak: number;
+  invitesCount: number;
+};
+
+type Checkin = { checkedInToday: boolean; currentStreak: number; longestStreak: number };
+
 export default function DashboardPage() {
   const { data: session, status } = useSession();
   const [links, setLinks] = useState<LinkRow[] | null>(null);
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [checkin, setCheckin] = useState<Checkin | null>(null);
+  const [checkingIn, setCheckingIn] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
+
+  const loadAll = useCallback(() => {
+    fetch("/api/links").then((r) => r.json()).then((d) => setLinks(d.links));
+    fetch("/api/profile").then((r) => r.json()).then(setProfile);
+    fetch("/api/checkin").then((r) => r.json()).then(setCheckin);
+  }, []);
 
   useEffect(() => {
     if (status !== "authenticated") return;
-    fetch("/api/links")
-      .then((r) => r.json())
-      .then((d) => setLinks(d.links));
-  }, [status]);
+    loadAll();
+  }, [status, loadAll]);
+
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(null), 2600);
+    return () => clearTimeout(t);
+  }, [toast]);
+
+  async function doCheckin() {
+    setCheckingIn(true);
+    const res = await fetch("/api/checkin", { method: "POST" });
+    const data = await res.json();
+    setCheckingIn(false);
+    if (res.ok) {
+      setToast(`+${data.pointsAwarded} pts — day ${data.currentStreak} streak!`);
+      loadAll();
+    } else {
+      setToast(data.error ?? "Could not check in");
+    }
+  }
+
+  function inviteUrl() {
+    if (typeof window === "undefined" || !profile) return "";
+    return `${window.location.origin}/signup?ref=${profile.referralCode}`;
+  }
+
+  function copyInvite() {
+    navigator.clipboard?.writeText(inviteUrl()).catch(() => {});
+    setToast("Invite link copied");
+  }
 
   if (status === "loading") return null;
 
@@ -55,6 +102,13 @@ export default function DashboardPage() {
     { links: 0, clicks: 0, joins: 0, points: 0 }
   );
 
+  const badges = [
+    { label: "First link", earned: (links?.length ?? 0) >= 1 },
+    { label: "5 referrals", earned: totals.joins >= 5 },
+    { label: "7-day streak", earned: (profile?.longestStreak ?? 0) >= 7 },
+    { label: "Inviter", earned: (profile?.invitesCount ?? 0) >= 1 },
+  ];
+
   return (
     <div className="mx-auto max-w-5xl px-5 py-10">
       <div className="mb-5 flex items-baseline justify-between">
@@ -67,6 +121,62 @@ export default function DashboardPage() {
         <Stat n={totals.clicks} l="Clicks tracked" />
         <Stat n={totals.joins} l="Successful referrals" />
         <Stat n={totals.points} l="Points earned" />
+      </div>
+
+      <div className="mt-5 grid gap-3.5 md:grid-cols-2">
+        {/* Daily check-in */}
+        <div className="rounded-2xl border border-[#ece6dd] bg-white p-5">
+          <h3 className="mb-1 font-bold">Daily check-in</h3>
+          <p className="mb-3 text-[13px] text-[#6b6459]">
+            {checkin?.currentStreak
+              ? `Current streak: ${checkin.currentStreak} day${checkin.currentStreak === 1 ? "" : "s"} (best: ${checkin.longestStreak})`
+              : "Check in once a day to build a streak and earn bonus points."}
+          </p>
+          <button
+            onClick={doCheckin}
+            disabled={checkingIn || checkin?.checkedInToday}
+            className="w-full rounded-[9px] bg-[#231f1a] py-2.5 text-sm font-bold text-white disabled:bg-[#d8d3ca] disabled:text-[#8b8578]"
+          >
+            {checkin?.checkedInToday ? "Checked in for today ✓" : checkingIn ? "Checking in…" : "Check in now"}
+          </button>
+        </div>
+
+        {/* Invite friends */}
+        <div className="rounded-2xl border border-[#ece6dd] bg-white p-5">
+          <h3 className="mb-1 font-bold">Invite friends</h3>
+          <p className="mb-3 text-[13px] text-[#6b6459]">
+            Earn 50 pts for every friend who joins EarnTogether with your link
+            {profile ? ` · ${profile.invitesCount} invited so far` : ""}.
+          </p>
+          <div className="flex gap-1.5">
+            <input
+              readOnly
+              value={inviteUrl()}
+              className="flex-1 rounded-[9px] border border-[#ece6dd] bg-[#faf8f5] px-2.5 py-2 text-xs text-[#6b6459]"
+            />
+            <button
+              onClick={copyInvite}
+              className="rounded-[9px] bg-[#231f1a] px-3 py-2 text-xs font-bold text-white hover:bg-black"
+            >
+              Copy
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Badges */}
+      <div className="mt-3.5 flex flex-wrap gap-2">
+        {badges.map((b) => (
+          <span
+            key={b.label}
+            className={`rounded-full px-3 py-1.5 text-xs font-bold ${
+              b.earned ? "bg-[#e4f3ec] text-[#2f7d5e]" : "bg-[#eef1f5] text-[#8b8578]"
+            }`}
+          >
+            {b.earned ? "✓ " : "☐ "}
+            {b.label}
+          </span>
+        ))}
       </div>
 
       <div className="mt-5 overflow-hidden rounded-2xl border border-[#ece6dd] bg-white">
@@ -109,6 +219,12 @@ export default function DashboardPage() {
           </tbody>
         </table>
       </div>
+
+      {toast && (
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 rounded-xl bg-[#231f1a] px-5 py-3 text-sm font-semibold text-white shadow-lg">
+          {toast}
+        </div>
+      )}
     </div>
   );
 }
