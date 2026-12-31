@@ -36,9 +36,16 @@ export async function POST(req: NextRequest) {
   }
 
   await db.insert(pointsLedger).values({ userId, change: -points, reason: `Redeemed for ₹${inrAmount}` });
-  // Marked "pending" until a real payout provider (e.g. Razorpay/Cashfree
-  // payouts) is wired up and the transfer to the user's UPI ID is confirmed.
-  await db.insert(redemptions).values({ userId, points, inrAmount: String(inrAmount), status: "pending" });
+  // Marked "pending" — an admin manually sends the UPI transfer and then
+  // marks it paid from /admin/payouts. The UPI ID is snapshotted here so
+  // the record stays accurate even if the user changes it later.
+  await db.insert(redemptions).values({
+    userId,
+    points,
+    inrAmount: String(inrAmount),
+    status: "pending",
+    upiId: user.upiId,
+  });
 
   return NextResponse.json({ ok: true, inrAmount, upiId: user.upiId });
 }

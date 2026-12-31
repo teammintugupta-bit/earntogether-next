@@ -22,6 +22,7 @@ export const users = mysqlTable(
     referralCode: varchar("referral_code", { length: 16 }).notNull().unique(),
     referredBy: int("referred_by"),
     upiId: varchar("upi_id", { length: 80 }),
+    isAdmin: int("is_admin").default(0).notNull(), // 0/1 — stored as int for broad MySQL/TiDB compatibility
     currentStreak: int("current_streak").default(0).notNull(),
     longestStreak: int("longest_streak").default(0).notNull(),
     lastCheckinAt: timestamp("last_checkin_at"),
@@ -162,6 +163,8 @@ export const redemptions = mysqlTable(
     points: int("points").notNull(),
     inrAmount: decimal("inr_amount", { precision: 10, scale: 2 }).notNull(),
     status: mysqlEnum("status", ["processed", "pending", "failed"]).default("processed").notNull(),
+    upiId: varchar("upi_id", { length: 80 }),
+    paidAt: timestamp("paid_at"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
   (table) => ({
