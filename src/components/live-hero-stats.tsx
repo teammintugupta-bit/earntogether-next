@@ -1,9 +1,15 @@
+import { connection } from "next/server";
 import { db } from "@/db";
 import { users, conversions, pointsLedger } from "@/db/schema";
 import { count, sum, gt } from "drizzle-orm";
 import HeroStats from "@/components/hero-stats";
 
 async function getPlatformStats() {
+  // Mysql2/Drizzle call Date.now() internally for connection tracing, which
+  // Next.js 16's Cache Components treats as disallowed sync IO during
+  // prerendering. connection() tells Next to skip prerendering this part and
+  // just run it per-request instead (this data is live from the DB anyway).
+  await connection();
   const [[userCount], [conversionCount], [pointsAwarded]] = await Promise.all([
     db.select({ total: count() }).from(users),
     db.select({ total: count() }).from(conversions),
