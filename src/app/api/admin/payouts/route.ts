@@ -14,6 +14,7 @@ export async function GET() {
       userId: redemptions.userId,
       userName: users.name,
       userPhone: users.phone,
+      userEmail: users.email,
       points: redemptions.points,
       inrAmount: redemptions.inrAmount,
       status: redemptions.status,

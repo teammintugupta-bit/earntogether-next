@@ -7,7 +7,8 @@ type Redemption = {
   id: number;
   userId: number;
   userName: string;
-  userPhone: string;
+  userPhone: string | null;
+  userEmail: string | null;
   points: number;
   inrAmount: string;
   status: "processed" | "pending" | "failed";
@@ -103,7 +104,7 @@ export default function AdminPayoutsPage() {
                 <tr key={r.id} className="border-b border-[#ece6dd] last:border-none">
                   <td className="px-4 py-3.5">
                     <div className="font-semibold">{r.userName}</div>
-                    <div className="text-xs text-[#6b6459]">{r.userPhone}</div>
+                    <div className="text-xs text-[#6b6459]">{r.userPhone ?? r.userEmail ?? "—"}</div>
                   </td>
                   <td className="px-4 py-3.5 font-mono text-xs">{r.upiId ?? "—"}</td>
                   <td className="px-4 py-3.5 font-bold">₹{r.inrAmount}</td>
@@ -154,7 +155,7 @@ export default function AdminPayoutsPage() {
                 <tr key={r.id} className="border-b border-[#ece6dd] last:border-none">
                   <td className="px-4 py-3.5">
                     <div className="font-semibold">{r.userName}</div>
-                    <div className="text-xs text-[#6b6459]">{r.userPhone}</div>
+                    <div className="text-xs text-[#6b6459]">{r.userPhone ?? r.userEmail ?? "—"}</div>
                   </td>
                   <td className="px-4 py-3.5 font-mono text-xs">{r.upiId ?? "—"}</td>
                   <td className="px-4 py-3.5 font-bold">₹{r.inrAmount}</td>

@@ -3,6 +3,7 @@
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
+import GoogleButton from "@/components/google-button";
 
 function SignupForm() {
   const router = useRouter();
@@ -88,6 +89,7 @@ function SignupForm() {
           </Link>
           . You earn points only for genuine referrals — no membership fee, ever.
         </p>
+        <GoogleButton />
         <p className="mt-4 text-sm text-[#6b6459]">
           Already have an account?{" "}
           <Link href="/login" className="font-semibold text-[#d1692f]">

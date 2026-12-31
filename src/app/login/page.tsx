@@ -5,6 +5,7 @@ import { signIn } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Suspense } from "react";
+import GoogleButton from "@/components/google-button";
 
 function LoginForm() {
   const router = useRouter();
@@ -60,6 +61,7 @@ function LoginForm() {
             {loading ? "Logging in…" : "Log in"}
           </button>
         </form>
+        <GoogleButton />
         <p className="mt-4 text-sm text-[#6b6459]">
           New here?{" "}
           <Link href="/signup" className="font-semibold text-[#d1692f]">

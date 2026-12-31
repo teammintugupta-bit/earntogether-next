@@ -17,8 +17,11 @@ export const users = mysqlTable(
   {
     id: int("id").autoincrement().primaryKey(),
     name: varchar("name", { length: 120 }).notNull(),
-    phone: varchar("phone", { length: 20 }).notNull().unique(),
-    passwordHash: varchar("password_hash", { length: 255 }).notNull(),
+    // Phone + password is required for credentials signup; Google-signed-up
+    // users have neither, so both are nullable (still unique when present).
+    phone: varchar("phone", { length: 20 }).unique(),
+    passwordHash: varchar("password_hash", { length: 255 }),
+    email: varchar("email", { length: 190 }).unique(),
     referralCode: varchar("referral_code", { length: 16 }).notNull().unique(),
     referredBy: int("referred_by"),
     upiId: varchar("upi_id", { length: 80 }),

@@ -1,9 +1,13 @@
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
+import Google from "next-auth/providers/google";
 import bcrypt from "bcryptjs";
+import { nanoid } from "nanoid";
 import { db } from "@/db";
-import { users } from "@/db/schema";
+import { users, pointsLedger } from "@/db/schema";
 import { eq } from "drizzle-orm";
+
+const SIGNUP_BONUS = 20;
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
   session: { strategy: "jwt" },
@@ -22,7 +26,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         if (!phone || !password) return null;
 
         const [user] = await db.select().from(users).where(eq(users.phone, phone)).limit(1);
-        if (!user) return null;
+        if (!user || !user.passwordHash) return null;
 
         const valid = await bcrypt.compare(password, user.passwordHash);
         if (!valid) return null;
@@ -30,19 +34,53 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         return { id: String(user.id), name: user.name, phone: user.phone };
       },
     }),
+    ...(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
+      ? [
+          Google({
+            clientId: process.env.GOOGLE_CLIENT_ID,
+            clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+          }),
+        ]
+      : []),
   ],
   callbacks: {
+    async signIn({ user, account }) {
+      if (account?.provider !== "google") return true;
+
+      const email = user.email?.toLowerCase();
+      if (!email) return false;
+
+      const [existing] = await db.select().from(users).where(eq(users.email, email)).limit(1);
+      if (existing) {
+        user.id = String(existing.id);
+        return true;
+      }
+
+      const referralCode = nanoid(8).toLowerCase();
+      const [inserted] = await db.insert(users).values({
+        name: user.name ?? "Earner",
+        email,
+        referralCode,
+      });
+      await db.insert(pointsLedger).values({
+        userId: inserted.insertId,
+        change: SIGNUP_BONUS,
+        reason: "Welcome bonus",
+      });
+      user.id = String(inserted.insertId);
+      return true;
+    },
     jwt({ token, user }) {
       if (user) {
         token.userId = (user as { id: string }).id;
-        token.phone = (user as { phone: string }).phone;
+        token.phone = (user as { phone?: string }).phone;
       }
       return token;
     },
     session({ session, token }) {
       if (session.user) {
         (session.user as { id?: string }).id = token.userId as string;
-        (session.user as { phone?: string }).phone = token.phone as string;
+        (session.user as { phone?: string }).phone = token.phone as string | undefined;
       }
       return session;
     },
