@@ -60,32 +60,37 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Points per conversion must be a non-negative number" }, { status: 400 });
   }
 
-  const baseId = slugify(name) || "offer";
-  let id = baseId;
-  let suffix = 1;
-  while ((await db.select({ id: offers.id }).from(offers).where(eq(offers.id, id)).limit(1)).length > 0) {
-    id = `${baseId}-${++suffix}`;
+  try {
+    const baseId = slugify(name) || "offer";
+    let id = baseId;
+    let suffix = 1;
+    while ((await db.select({ id: offers.id }).from(offers).where(eq(offers.id, id)).limit(1)).length > 0) {
+      id = `${baseId}-${++suffix}`;
+    }
+
+    const initials = name
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((w) => w[0]?.toUpperCase())
+      .join("");
+
+    await db.insert(offers).values({
+      id,
+      name,
+      category,
+      description,
+      color,
+      initials,
+      pointsPerConversion: Math.round(pointsPerConversion),
+      payoutLabel,
+      active: 1,
+      externalUrl,
+      logoUrl,
+    });
+
+    return NextResponse.json({ ok: true, id });
+  } catch (err) {
+    console.error("Failed to create offer", err);
+    return NextResponse.json({ error: "Could not save offer — check the server logs" }, { status: 500 });
   }
-
-  const initials = name
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((w) => w[0]?.toUpperCase())
-    .join("");
-
-  await db.insert(offers).values({
-    id,
-    name,
-    category,
-    description,
-    color,
-    initials,
-    pointsPerConversion: Math.round(pointsPerConversion),
-    payoutLabel,
-    active: 1,
-    externalUrl,
-    logoUrl,
-  });
-
-  return NextResponse.json({ ok: true, id });
 }

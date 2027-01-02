@@ -71,17 +71,21 @@ export default function AdminSettingsPage() {
     if (!file) return;
     setUploadingLogoFor(id);
     await handleLogoFile(file, async (dataUrl) => {
-      const res = await fetch(`/api/admin/offers/${id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ logoUrl: dataUrl }),
-      });
-      const data = await res.json();
-      if (res.ok) {
-        setToast("Logo updated");
-        load();
-      } else {
-        setToast(data.error ?? "Could not upload logo");
+      try {
+        const res = await fetch(`/api/admin/offers/${id}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ logoUrl: dataUrl }),
+        });
+        const data = await res.json().catch(() => ({ error: `Server error (${res.status})` }));
+        if (res.ok) {
+          setToast("Logo updated");
+          load();
+        } else {
+          setToast(data.error ?? "Could not upload logo");
+        }
+      } catch {
+        setToast("Network error — could not reach the server");
       }
     });
     setUploadingLogoFor(null);
@@ -133,43 +137,56 @@ export default function AdminSettingsPage() {
     const value = editingOffers[id];
     if (value === undefined) return;
     setSavingOfferId(id);
-    const res = await fetch(`/api/admin/offers/${id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ pointsPerConversion: value }),
-    });
-    const data = await res.json();
-    setSavingOfferId(null);
-    if (res.ok) {
-      setToast("Offer updated");
-      setEditingOffers((e) => {
-        const next = { ...e };
-        delete next[id];
-        return next;
+    try {
+      const res = await fetch(`/api/admin/offers/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pointsPerConversion: value }),
       });
-      load();
-    } else {
-      setToast(data.error ?? "Could not update offer");
+      const data = await res.json().catch(() => ({ error: `Server error (${res.status})` }));
+      if (res.ok) {
+        setToast("Offer updated");
+        setEditingOffers((e) => {
+          const next = { ...e };
+          delete next[id];
+          return next;
+        });
+        load();
+      } else {
+        setToast(data.error ?? "Could not update offer");
+      }
+    } catch {
+      setToast("Network error — could not reach the server");
+    } finally {
+      setSavingOfferId(null);
     }
   }
 
   async function createOffer(e: React.FormEvent) {
     e.preventDefault();
     setCreatingOffer(true);
-    const res = await fetch("/api/admin/offers", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        name: newOfferName,
-        category: newOfferCategory,
-        pointsPerConversion: newOfferPoints,
-        payoutLabel: newOfferPayout || undefined,
-        externalUrl: newOfferExternalUrl || undefined,
-        color: newOfferColor || undefined,
-        logoUrl: newOfferLogoUrl || undefined,
-      }),
-    });
-    const data = await res.json();
+    let res: Response;
+    let data: { error?: string; id?: string } = {};
+    try {
+      res = await fetch("/api/admin/offers", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: newOfferName,
+          category: newOfferCategory,
+          pointsPerConversion: newOfferPoints,
+          payoutLabel: newOfferPayout || undefined,
+          externalUrl: newOfferExternalUrl || undefined,
+          color: newOfferColor || undefined,
+          logoUrl: newOfferLogoUrl || undefined,
+        }),
+      });
+      data = await res.json().catch(() => ({ error: `Server error (${res.status})` }));
+    } catch {
+      setCreatingOffer(false);
+      setToast("Network error — could not reach the server");
+      return;
+    }
     setCreatingOffer(false);
     if (res.ok) {
       setToast("Offer added");
@@ -188,18 +205,23 @@ export default function AdminSettingsPage() {
 
   async function toggleOffer(id: string, active: boolean) {
     setTogglingOfferId(id);
-    const res = await fetch(`/api/admin/offers/${id}`, {
-      method: active ? "PATCH" : "DELETE",
-      headers: { "Content-Type": "application/json" },
-      body: active ? JSON.stringify({ active: true }) : undefined,
-    });
-    const data = await res.json();
-    setTogglingOfferId(null);
-    if (res.ok) {
-      setToast(active ? "Offer reactivated" : "Offer removed");
-      load();
-    } else {
-      setToast(data.error ?? "Could not update offer");
+    try {
+      const res = await fetch(`/api/admin/offers/${id}`, {
+        method: active ? "PATCH" : "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: active ? JSON.stringify({ active: true }) : undefined,
+      });
+      const data = await res.json().catch(() => ({ error: `Server error (${res.status})` }));
+      if (res.ok) {
+        setToast(active ? "Offer reactivated" : "Offer removed");
+        load();
+      } else {
+        setToast(data.error ?? "Could not update offer");
+      }
+    } catch {
+      setToast("Network error — could not reach the server");
+    } finally {
+      setTogglingOfferId(null);
     }
   }
 

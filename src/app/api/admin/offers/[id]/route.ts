@@ -50,8 +50,13 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     return NextResponse.json({ error: "Nothing to update" }, { status: 400 });
   }
 
-  await db.update(offers).set(updates).where(eq(offers.id, id));
-  return NextResponse.json({ ok: true });
+  try {
+    await db.update(offers).set(updates).where(eq(offers.id, id));
+    return NextResponse.json({ ok: true });
+  } catch (err) {
+    console.error("Failed to update offer", err);
+    return NextResponse.json({ error: "Could not save changes — check the server logs" }, { status: 500 });
+  }
 }
 
 // Soft-delete: inactive offers are hidden from users (no new referral links
@@ -64,6 +69,11 @@ export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ 
   const [offer] = await db.select().from(offers).where(eq(offers.id, id)).limit(1);
   if (!offer) return NextResponse.json({ error: "Offer not found" }, { status: 404 });
 
-  await db.update(offers).set({ active: 0 }).where(eq(offers.id, id));
-  return NextResponse.json({ ok: true });
+  try {
+    await db.update(offers).set({ active: 0 }).where(eq(offers.id, id));
+    return NextResponse.json({ ok: true });
+  } catch (err) {
+    console.error("Failed to deactivate offer", err);
+    return NextResponse.json({ error: "Could not save changes — check the server logs" }, { status: 500 });
+  }
 }
