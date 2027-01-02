@@ -88,12 +88,9 @@ function GoContent() {
   return (
     <div className="mx-auto max-w-[460px] px-5 py-14">
       <div className="perforated-top rounded-sm border border-[#2a2319]/15 bg-[#fbf6ea] p-7 text-center shadow-[2px_3px_0_rgba(42,35,25,0.08)]">
-        <p className="mb-1 text-xs font-bold tracking-wide text-[#6b5a3f] uppercase">Simulated partner site</p>
         <h2 className="mb-1.5 text-xl font-bold">Join {offerName}</h2>
         <p className="mb-5 text-sm text-[#6b5a3f]">
-          Your click was logged just now via a real referral link ({code || "no code"}). In production this page
-          belongs to the partner; completing their real signup form is what triggers their signed webhook back to{" "}
-          <code>/api/convert/{"{code}"}</code>.
+          Complete the signup with {offerName}, then confirm it below to credit the referrer&apos;s points.
         </p>
 
         {submitted ? (
@@ -107,7 +104,7 @@ function GoContent() {
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Your name (demo only)"
+              placeholder="Your name"
               className="rounded-[10px] border border-[#e3d6b4] px-3.5 py-3 text-sm"
             />
             <button

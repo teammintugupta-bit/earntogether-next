@@ -20,7 +20,7 @@ export default function PrivacyPage() {
         support. Points already earned are forfeited on deletion, as required to keep the ledger
         consistent for other users.
       </p>
-      <p>This is a demo/early-stage product; this policy will be expanded as the platform grows.</p>
+      <p>This policy may be updated from time to time as the platform grows.</p>
     </div>
   );
 }
