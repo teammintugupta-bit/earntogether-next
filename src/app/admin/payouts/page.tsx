@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback } from "react";
 import { useSession } from "next-auth/react";
+import AdminTabs from "@/components/admin-tabs";
 
 type Redemption = {
   id: number;
@@ -75,6 +76,7 @@ export default function AdminPayoutsPage() {
 
   return (
     <div className="mx-auto max-w-4xl px-5 py-10">
+      <AdminTabs />
       <h2 className="mb-1 text-xl font-bold">Payouts — manual UPI processing</h2>
       <p className="mb-6 text-[13px] text-[#6b5a3f]">
         Send the amount to each UPI ID yourself from your own UPI app, then mark it paid here.

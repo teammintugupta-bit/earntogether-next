@@ -6,8 +6,7 @@ import { nanoid } from "nanoid";
 import { db } from "@/db";
 import { users, pointsLedger } from "@/db/schema";
 import { eq } from "drizzle-orm";
-
-const SIGNUP_BONUS = 20;
+import { getSettingNumber } from "@/lib/settings";
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
   session: { strategy: "jwt" },
@@ -62,9 +61,10 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         email,
         referralCode,
       });
+      const signupBonus = await getSettingNumber("signup_bonus");
       await db.insert(pointsLedger).values({
         userId: inserted.insertId,
-        change: SIGNUP_BONUS,
+        change: signupBonus,
         reason: "Welcome bonus",
       });
       user.id = String(inserted.insertId);

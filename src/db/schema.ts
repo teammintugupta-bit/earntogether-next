@@ -178,3 +178,10 @@ export const redemptions = mysqlTable(
 export const redemptionsRelations = relations(redemptions, ({ one }) => ({
   user: one(users, { fields: [redemptions.userId], references: [users.id] }),
 }));
+
+// ---------- Settings: simple key/value store for admin-tunable values ----------
+export const settings = mysqlTable("settings", {
+  key: varchar("key", { length: 60 }).primaryKey(),
+  value: varchar("value", { length: 255 }).notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().onUpdateNow().notNull(),
+});

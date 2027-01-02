@@ -5,6 +5,7 @@ import { z } from "zod";
 import { db } from "@/db";
 import { users, pointsLedger } from "@/db/schema";
 import { eq } from "drizzle-orm";
+import { getSettingNumber } from "@/lib/settings";
 
 const schema = z.object({
   name: z.string().trim().min(2, "Name is too short"),
@@ -15,9 +16,6 @@ const schema = z.object({
   password: z.string().min(6, "Password must be at least 6 characters"),
   ref: z.string().trim().optional(),
 });
-
-const SIGNUP_BONUS = 20; // new user gets a welcome bonus
-const REFERRER_BONUS = 50; // existing user gets a bonus for inviting someone who joins
 
 export async function POST(req: NextRequest) {
   const body = await req.json().catch(() => null);
@@ -55,17 +53,19 @@ export async function POST(req: NextRequest) {
   const newUserId = inserted.insertId;
 
   // Welcome bonus for the new user
+  const signupBonus = await getSettingNumber("signup_bonus");
   await db.insert(pointsLedger).values({
     userId: newUserId,
-    change: SIGNUP_BONUS,
+    change: signupBonus,
     reason: "Welcome bonus",
   });
 
   // Reward the person who invited them, if any
   if (referrer) {
+    const referrerBonus = await getSettingNumber("referrer_bonus");
     await db.insert(pointsLedger).values({
       userId: referrer.id,
-      change: REFERRER_BONUS,
+      change: referrerBonus,
       reason: `Invited ${name} to EarnTogether`,
     });
   }

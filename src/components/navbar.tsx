@@ -37,7 +37,7 @@ export default function Navbar() {
     };
   }, [status, pathname]);
 
-  const links = isAdmin ? [...LINKS, { href: "/admin/payouts", label: "Admin" }] : LINKS;
+  const links = isAdmin ? [...LINKS, { href: "/admin", label: "Admin" }] : LINKS;
 
   return (
     <header className="sticky top-0 z-50 border-b border-[#e3d6b4] bg-[#f1e8d4]/90 backdrop-blur">
