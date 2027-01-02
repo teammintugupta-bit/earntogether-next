@@ -1,8 +1,41 @@
 @import "tailwindcss";
 
+/* Self-hosted (npm-packaged) webfonts — no runtime network fetch. */
+@import "@fontsource/literata/500.css";
+@import "@fontsource/literata/600.css";
+@import "@fontsource/literata/700.css";
+@import "@fontsource/figtree/400.css";
+@import "@fontsource/figtree/500.css";
+@import "@fontsource/figtree/600.css";
+@import "@fontsource/figtree/700.css";
+@import "@fontsource/figtree/800.css";
+
 :root {
-  --background: #f1e8d4;
-  --foreground: #2a2319;
+  /* Neutrals — warm paper, ledger ink */
+  --background: #f7f0dd;
+  --foreground: #15281f;
+  --paper-card: #fffbf1;
+  --paper-deep: #fdf8ee;
+  --ink-soft: #55614f;
+  --border-soft: #e6d7ae;
+
+  /* Brand — emerald is the primary action color */
+  --brand: #0e7a52;
+  --brand-dark: #0a5c3e;
+  --brand-soft: #e3f6ec;
+
+  /* Reward / points accent — warm gold */
+  --gold: #7a5206;
+  --gold-bright: #e3a530;
+  --gold-soft: #fbeec2;
+
+  /* Two extra accents that give the site real range without noise */
+  --coral: #ef5a3b;
+  --coral-dark: #c23c22;
+  --coral-soft: #fde4da;
+  --sky: #2f6fed;
+  --sky-dark: #1c4fb0;
+  --sky-soft: #e3ecfd;
 }
 
 @theme inline {
@@ -13,11 +46,11 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-family: "Figtree", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }
 
 .font-ledger {
-  font-family: Georgia, "Times New Roman", Times, serif;
+  font-family: "Literata", Georgia, "Times New Roman", Times, serif;
 }
 
 .font-mono-ledger {
@@ -36,8 +69,77 @@ body {
   left: 0;
   right: 0;
   height: 1px;
-  background-image: radial-gradient(circle, #f1e8d4 2.5px, transparent 2.6px);
+  background-image: radial-gradient(circle, var(--background) 2.5px, transparent 2.6px);
   background-size: 16px 1px;
   background-repeat: repeat-x;
   background-position: 0 -0.5px;
+}
+
+/* A thin four-color ribbon — reads as the ledger's bookmark tabs, and is the
+   one place the whole palette shows up at once. Used sparingly. */
+.ledger-ribbon {
+  background: linear-gradient(90deg, var(--brand) 0 25%, var(--gold-bright) 25% 50%, var(--coral) 50% 75%, var(--sky) 75% 100%);
+}
+
+/* Tactile press feedback for buttons — like stamping a passbook entry.
+   Cheap (transform-only), and skipped entirely under reduced motion below. */
+.press-stamp {
+  transition: transform 0.15s ease;
+}
+.press-stamp:active {
+  transform: scale(0.96);
+}
+
+/* One-time entrance for content that just arrived (e.g. offers loaded from
+   the API) — not a generic per-section scroll animation. */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.rise-in {
+  animation: rise-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes soft-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+.live-dot {
+  animation: soft-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: -200% 0;
+  }
+  to {
+    background-position: 200% 0;
+  }
+}
+.skeleton {
+  background: linear-gradient(90deg, var(--paper-deep) 25%, var(--border-soft) 50%, var(--paper-deep) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

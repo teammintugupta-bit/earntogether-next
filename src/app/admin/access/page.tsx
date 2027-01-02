@@ -47,7 +47,7 @@ export default function AdminAccessPage() {
 
   if (status !== "authenticated" || forbidden) {
     return (
-      <div className="mx-auto max-w-[420px] px-5 py-14 text-center text-sm text-[#6b5a3f]">
+      <div className="mx-auto max-w-[420px] px-5 py-14 text-center text-sm text-[#55614f]">
         You don&apos;t have access to this page.
       </div>
     );
@@ -57,20 +57,20 @@ export default function AdminAccessPage() {
     <div className="mx-auto max-w-4xl px-5 py-10">
       <AdminTabs />
       <h2 className="mb-1 text-xl font-bold">Access — password reset requests</h2>
-      <p className="mb-6 text-[13px] text-[#6b5a3f]">
+      <p className="mb-6 text-[13px] text-[#55614f]">
         No automated SMS/email is wired up yet, so resolve a request by generating a temporary password here, then
         relay it to the user yourself (call/WhatsApp). Tell them to change it from Wallet once they&apos;re in.
       </p>
 
-      <div className="overflow-hidden rounded-sm border border-[#2a2319]/15 bg-[#fbf6ea]">
+      <div className="overflow-hidden rounded-sm border border-[#15281f]/15 bg-[#fffbf1]">
         {!requests ? (
-          <div className="px-4 py-8 text-center text-[#6b5a3f]">Loading…</div>
+          <div className="px-4 py-8 text-center text-[#55614f]">Loading…</div>
         ) : requests.length === 0 ? (
-          <div className="px-4 py-8 text-center text-[#6b5a3f]">No pending requests.</div>
+          <div className="px-4 py-8 text-center text-[#55614f]">No pending requests.</div>
         ) : (
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-[#2a2319]/15 bg-[#f1e8d4] text-left text-xs font-bold tracking-wide text-[#6b5a3f] uppercase">
+              <tr className="border-b border-[#15281f]/15 bg-[#f7f0dd] text-left text-xs font-bold tracking-wide text-[#55614f] uppercase">
                 <th className="px-4 py-3">User</th>
                 <th className="px-4 py-3">Requested</th>
                 <th className="px-4 py-3">Action</th>
@@ -78,22 +78,22 @@ export default function AdminAccessPage() {
             </thead>
             <tbody>
               {requests.map((r) => (
-                <tr key={r.id} className="border-b border-[#2a2319]/10 last:border-none">
+                <tr key={r.id} className="border-b border-[#15281f]/10 last:border-none">
                   <td className="px-4 py-3.5">
                     <div className="font-semibold">{r.userName}</div>
-                    <div className="text-xs text-[#6b5a3f]">{r.phone}</div>
+                    <div className="text-xs text-[#55614f]">{r.phone}</div>
                   </td>
-                  <td className="px-4 py-3.5 text-xs text-[#6b5a3f]">{new Date(r.createdAt).toLocaleString("en-IN")}</td>
+                  <td className="px-4 py-3.5 text-xs text-[#55614f]">{new Date(r.createdAt).toLocaleString("en-IN")}</td>
                   <td className="px-4 py-3.5">
                     {revealed[r.id] ? (
-                      <div className="rounded-lg border border-[#a23b2e] bg-white px-2.5 py-1.5 font-mono text-xs font-bold text-[#a23b2e]">
+                      <div className="rounded-lg border border-[#0e7a52] bg-white px-2.5 py-1.5 font-mono text-xs font-bold text-[#0e7a52]">
                         {revealed[r.id]}
                       </div>
                     ) : (
                       <button
                         disabled={resolving === r.id}
                         onClick={() => resolve(r.id)}
-                        className="rounded-lg bg-[#1f4035] px-3 py-1.5 text-xs font-bold text-white disabled:opacity-60"
+                        className="rounded-lg bg-[#7a5206] px-3 py-1.5 text-xs font-bold text-white disabled:opacity-60"
                       >
                         Generate temp password
                       </button>

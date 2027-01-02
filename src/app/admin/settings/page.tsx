@@ -44,7 +44,7 @@ export default function AdminSettingsPage() {
   const [newOfferPoints, setNewOfferPoints] = useState("");
   const [newOfferPayout, setNewOfferPayout] = useState("");
   const [newOfferExternalUrl, setNewOfferExternalUrl] = useState("");
-  const [newOfferColor, setNewOfferColor] = useState("#a23b2e");
+  const [newOfferColor, setNewOfferColor] = useState("#0e7a52");
   const [newOfferLogoUrl, setNewOfferLogoUrl] = useState<string | null>(null);
   const [creatingOffer, setCreatingOffer] = useState(false);
   const [logoError, setLogoError] = useState<string | null>(null);
@@ -195,7 +195,7 @@ export default function AdminSettingsPage() {
       setNewOfferPoints("");
       setNewOfferPayout("");
       setNewOfferExternalUrl("");
-      setNewOfferColor("#a23b2e");
+      setNewOfferColor("#0e7a52");
       setNewOfferLogoUrl(null);
       load();
     } else {
@@ -229,7 +229,7 @@ export default function AdminSettingsPage() {
 
   if (status !== "authenticated" || forbidden) {
     return (
-      <div className="mx-auto max-w-[420px] px-5 py-14 text-center text-sm text-[#6b5a3f]">
+      <div className="mx-auto max-w-[420px] px-5 py-14 text-center text-sm text-[#55614f]">
         You don&apos;t have access to this page.
       </div>
     );
@@ -239,37 +239,37 @@ export default function AdminSettingsPage() {
     <div className="mx-auto max-w-4xl px-5 py-10">
       <AdminTabs />
       <h2 className="mb-1 text-xl font-bold">Settings</h2>
-      <p className="mb-6 text-[13px] text-[#6b5a3f]">Platform-wide values. Changes apply to new activity going forward.</p>
+      <p className="mb-6 text-[13px] text-[#55614f]">Platform-wide values. Changes apply to new activity going forward.</p>
 
-      <h3 className="mb-3 font-bold text-[#2a2319]">Bonus points</h3>
-      <div className="mb-8 flex flex-col gap-4 rounded-sm border border-[#2a2319]/15 bg-[#fbf6ea] p-5 sm:flex-row sm:items-end">
+      <h3 className="mb-3 font-bold text-[#15281f]">Bonus points</h3>
+      <div className="mb-8 flex flex-col gap-4 rounded-sm border border-[#15281f]/15 bg-[#fffbf1] p-5 sm:flex-row sm:items-end">
         <label className="flex flex-1 flex-col gap-1.5 text-sm">
-          <span className="font-semibold text-[#2a2319]">New signup bonus (points)</span>
+          <span className="font-semibold text-[#15281f]">New signup bonus (points)</span>
           <input
             value={signupBonus}
             onChange={(e) => setSignupBonus(e.target.value)}
-            className="rounded-[10px] border border-[#e3d6b4] bg-white px-3.5 py-2.5 font-mono"
+            className="rounded-[10px] border border-[#e6d7ae] bg-white px-3.5 py-2.5 font-mono"
           />
         </label>
         <label className="flex flex-1 flex-col gap-1.5 text-sm">
-          <span className="font-semibold text-[#2a2319]">Referrer bonus (points)</span>
+          <span className="font-semibold text-[#15281f]">Referrer bonus (points)</span>
           <input
             value={referrerBonus}
             onChange={(e) => setReferrerBonus(e.target.value)}
-            className="rounded-[10px] border border-[#e3d6b4] bg-white px-3.5 py-2.5 font-mono"
+            className="rounded-[10px] border border-[#e6d7ae] bg-white px-3.5 py-2.5 font-mono"
           />
         </label>
         <button
           disabled={savingBonuses}
           onClick={saveBonuses}
-          className="rounded-xl bg-[#1f4035] px-5 py-2.5 text-sm font-bold text-white disabled:opacity-60"
+          className="rounded-xl bg-[#7a5206] px-5 py-2.5 text-sm font-bold text-white disabled:opacity-60"
         >
           {savingBonuses ? "Saving…" : "Save"}
         </button>
       </div>
 
-      <h3 className="mb-3 font-bold text-[#2a2319]">Signup security</h3>
-      <div className="mb-8 rounded-sm border border-[#2a2319]/15 bg-[#fbf6ea] p-5">
+      <h3 className="mb-3 font-bold text-[#15281f]">Signup security</h3>
+      <div className="mb-8 rounded-sm border border-[#15281f]/15 bg-[#fffbf1] p-5">
         <label className="flex items-start gap-3 text-sm">
           <input
             type="checkbox"
@@ -278,9 +278,9 @@ export default function AdminSettingsPage() {
             className="mt-0.5 h-4 w-4"
           />
           <span>
-            <span className="font-semibold text-[#2a2319]">Require phone verification (OTP) at signup</span>
+            <span className="font-semibold text-[#15281f]">Require phone verification (OTP) at signup</span>
             <br />
-            <span className="text-xs text-[#6b5a3f]">
+            <span className="text-xs text-[#55614f]">
               Off by default: no real SMS provider is configured yet (see <code>src/lib/sms.ts</code>), so codes
               aren&apos;t actually delivered to phones — turning this on would lock real users out. Wire up a
               provider first, then enable it. Saved with the button below.
@@ -289,81 +289,81 @@ export default function AdminSettingsPage() {
         </label>
       </div>
 
-      <h3 className="mb-3 font-bold text-[#2a2319]">Partner offers</h3>
+      <h3 className="mb-3 font-bold text-[#15281f]">Partner offers</h3>
       <form
         onSubmit={createOffer}
-        className="mb-4 flex flex-col gap-3 rounded-sm border border-[#2a2319]/15 bg-[#fbf6ea] p-5 sm:flex-row sm:flex-wrap sm:items-end"
+        className="mb-4 flex flex-col gap-3 rounded-sm border border-[#15281f]/15 bg-[#fffbf1] p-5 sm:flex-row sm:flex-wrap sm:items-end"
       >
         <label className="flex flex-1 flex-col gap-1.5 text-sm" style={{ minWidth: 140 }}>
-          <span className="font-semibold text-[#2a2319]">Name</span>
+          <span className="font-semibold text-[#15281f]">Name</span>
           <input
             required
             value={newOfferName}
             onChange={(e) => setNewOfferName(e.target.value)}
             placeholder="e.g. QuickBank Savings"
-            className="rounded-[10px] border border-[#e3d6b4] bg-white px-3 py-2 text-sm"
+            className="rounded-[10px] border border-[#e6d7ae] bg-white px-3 py-2 text-sm"
           />
         </label>
         <label className="flex flex-1 flex-col gap-1.5 text-sm" style={{ minWidth: 120 }}>
-          <span className="font-semibold text-[#2a2319]">Category</span>
+          <span className="font-semibold text-[#15281f]">Category</span>
           <input
             required
             value={newOfferCategory}
             onChange={(e) => setNewOfferCategory(e.target.value)}
             placeholder="e.g. Banking"
-            className="rounded-[10px] border border-[#e3d6b4] bg-white px-3 py-2 text-sm"
+            className="rounded-[10px] border border-[#e6d7ae] bg-white px-3 py-2 text-sm"
           />
         </label>
         <label className="flex flex-col gap-1.5 text-sm" style={{ width: 150 }}>
-          <span className="font-semibold text-[#2a2319]">Points / conversion</span>
+          <span className="font-semibold text-[#15281f]">Points / conversion</span>
           <input
             required
             value={newOfferPoints}
             onChange={(e) => setNewOfferPoints(e.target.value)}
             placeholder="100"
-            className="rounded-[10px] border border-[#e3d6b4] bg-white px-3 py-2 font-mono text-sm"
+            className="rounded-[10px] border border-[#e6d7ae] bg-white px-3 py-2 font-mono text-sm"
           />
         </label>
         <label className="flex flex-1 flex-col gap-1.5 text-sm" style={{ minWidth: 140 }}>
-          <span className="font-semibold text-[#2a2319]">Payout label (optional)</span>
+          <span className="font-semibold text-[#15281f]">Payout label (optional)</span>
           <input
             value={newOfferPayout}
             onChange={(e) => setNewOfferPayout(e.target.value)}
             placeholder="e.g. per approved account"
-            className="rounded-[10px] border border-[#e3d6b4] bg-white px-3 py-2 text-sm"
+            className="rounded-[10px] border border-[#e6d7ae] bg-white px-3 py-2 text-sm"
           />
         </label>
         <label className="flex flex-1 flex-col gap-1.5 text-sm" style={{ minWidth: 200 }}>
-          <span className="font-semibold text-[#2a2319]">External referral URL (optional)</span>
+          <span className="font-semibold text-[#15281f]">External referral URL (optional)</span>
           <input
             value={newOfferExternalUrl}
             onChange={(e) => setNewOfferExternalUrl(e.target.value)}
             placeholder="https://partner.example.com/invite/..."
-            className="rounded-[10px] border border-[#e3d6b4] bg-white px-3 py-2 text-sm"
+            className="rounded-[10px] border border-[#e6d7ae] bg-white px-3 py-2 text-sm"
           />
         </label>
         <label className="flex flex-col gap-1.5 text-sm" style={{ width: 110 }}>
-          <span className="font-semibold text-[#2a2319]">Badge color</span>
+          <span className="font-semibold text-[#15281f]">Badge color</span>
           <div className="flex items-center gap-2">
             <input
               type="color"
               value={newOfferColor}
               onChange={(e) => setNewOfferColor(e.target.value)}
-              className="h-10 w-10 cursor-pointer rounded-lg border border-[#e3d6b4] bg-white p-1"
+              className="h-10 w-10 cursor-pointer rounded-lg border border-[#e6d7ae] bg-white p-1"
             />
             <input
               value={newOfferColor}
               onChange={(e) => setNewOfferColor(e.target.value)}
-              className="w-20 rounded-[10px] border border-[#e3d6b4] bg-white px-2 py-2 font-mono text-xs"
+              className="w-20 rounded-[10px] border border-[#e6d7ae] bg-white px-2 py-2 font-mono text-xs"
             />
           </div>
         </label>
         <label className="flex flex-col gap-1.5 text-sm" style={{ width: 200 }}>
-          <span className="font-semibold text-[#2a2319]">Logo (optional)</span>
+          <span className="font-semibold text-[#15281f]">Logo (optional)</span>
           <div className="flex items-center gap-2">
             {newOfferLogoUrl && (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={newOfferLogoUrl} alt="" className="h-10 w-10 rounded-lg border border-[#e3d6b4] bg-white object-contain p-1" />
+              <img src={newOfferLogoUrl} alt="" className="h-10 w-10 rounded-lg border border-[#e6d7ae] bg-white object-contain p-1" />
             )}
             <input
               type="file"
@@ -374,7 +374,7 @@ export default function AdminSettingsPage() {
           </div>
         </label>
         {logoError && <p className="w-full text-xs font-medium text-red-600">{logoError}</p>}
-        <p className="w-full text-xs text-[#6b5a3f]">
+        <p className="w-full text-xs text-[#55614f]">
           Leave the URL blank for a simulated offer (our own demo signup page). Set it for a real outside partner
           (like an exchange&apos;s own referral link) — visitors are sent there to actually sign up, then
           self-confirm completion back on our site, since we have no webhook from a partner we don&apos;t have a
@@ -383,19 +383,19 @@ export default function AdminSettingsPage() {
         </p>
         <button
           disabled={creatingOffer}
-          className="rounded-xl bg-[#a23b2e] px-5 py-2.5 text-sm font-bold text-white disabled:opacity-60"
+          className="rounded-xl bg-[#0e7a52] px-5 py-2.5 text-sm font-bold text-white disabled:opacity-60"
         >
           {creatingOffer ? "Adding…" : "Add offer"}
         </button>
       </form>
 
-      <div className="overflow-hidden rounded-sm border border-[#2a2319]/15 bg-[#fbf6ea]">
+      <div className="overflow-hidden rounded-sm border border-[#15281f]/15 bg-[#fffbf1]">
         {!offers ? (
-          <div className="px-4 py-8 text-center text-[#6b5a3f]">Loading…</div>
+          <div className="px-4 py-8 text-center text-[#55614f]">Loading…</div>
         ) : (
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-[#2a2319]/15 bg-[#f1e8d4] text-left text-xs font-bold tracking-wide text-[#6b5a3f] uppercase">
+              <tr className="border-b border-[#15281f]/15 bg-[#f7f0dd] text-left text-xs font-bold tracking-wide text-[#55614f] uppercase">
                 <th className="px-4 py-3">Offer</th>
                 <th className="px-4 py-3">Category</th>
                 <th className="px-4 py-3">Points / conversion</th>
@@ -405,17 +405,17 @@ export default function AdminSettingsPage() {
             </thead>
             <tbody>
               {offers.map((o) => (
-                <tr key={o.id} className={`border-b border-[#2a2319]/10 last:border-none ${o.active ? "" : "opacity-50"}`}>
+                <tr key={o.id} className={`border-b border-[#15281f]/10 last:border-none ${o.active ? "" : "opacity-50"}`}>
                   <td className="px-4 py-3.5 font-semibold">
                     <div className="flex items-center gap-2">
                       <label className="cursor-pointer" title="Click to upload/replace logo">
                         {o.logoUrl ? (
                           // eslint-disable-next-line @next/next/no-img-element
-                          <img src={o.logoUrl} alt="" className="h-7 w-7 shrink-0 rounded-lg border border-[#e3d6b4] bg-white object-contain p-0.5" />
+                          <img src={o.logoUrl} alt="" className="h-7 w-7 shrink-0 rounded-lg border border-[#e6d7ae] bg-white object-contain p-0.5" />
                         ) : (
                           <span
                             className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[10px] font-extrabold text-white"
-                            style={{ background: o.color ?? "#a23b2e" }}
+                            style={{ background: o.color ?? "#0e7a52" }}
                           >
                             {o.initials}
                           </span>
@@ -431,12 +431,12 @@ export default function AdminSettingsPage() {
                       {o.name}
                     </div>
                   </td>
-                  <td className="px-4 py-3.5 text-xs text-[#6b5a3f]">{o.category}</td>
+                  <td className="px-4 py-3.5 text-xs text-[#55614f]">{o.category}</td>
                   <td className="px-4 py-3.5">
                     <input
                       value={editingOffers[o.id] ?? String(o.pointsPerConversion)}
                       onChange={(e) => setEditingOffers((ed) => ({ ...ed, [o.id]: e.target.value }))}
-                      className="w-24 rounded border border-[#e3d6b4] bg-white px-2 py-1 font-mono"
+                      className="w-24 rounded border border-[#e6d7ae] bg-white px-2 py-1 font-mono"
                     />
                   </td>
                   <td className="px-4 py-3.5 text-xs">{o.active ? "Active" : "Inactive"}</td>
@@ -445,14 +445,14 @@ export default function AdminSettingsPage() {
                       <button
                         disabled={savingOfferId === o.id || editingOffers[o.id] === undefined}
                         onClick={() => saveOffer(o.id)}
-                        className="rounded-lg bg-[#1f4035] px-3 py-1.5 text-xs font-bold text-white disabled:opacity-40"
+                        className="rounded-lg bg-[#7a5206] px-3 py-1.5 text-xs font-bold text-white disabled:opacity-40"
                       >
                         Save
                       </button>
                       <button
                         disabled={togglingOfferId === o.id}
                         onClick={() => toggleOffer(o.id, !o.active)}
-                        className="rounded-lg border border-[#a23b2e] px-3 py-1.5 text-xs font-bold text-[#a23b2e] disabled:opacity-40"
+                        className="rounded-lg border border-[#0e7a52] px-3 py-1.5 text-xs font-bold text-[#0e7a52] disabled:opacity-40"
                       >
                         {o.active ? "Remove" : "Reactivate"}
                       </button>
@@ -466,7 +466,7 @@ export default function AdminSettingsPage() {
       </div>
 
       {toast && (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 rounded-xl bg-[#2a2319] px-5 py-3 text-sm font-semibold text-white shadow-lg">
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 rounded-xl bg-[#15281f] px-5 py-3 text-sm font-semibold text-white shadow-lg">
           {toast}
         </div>
       )}

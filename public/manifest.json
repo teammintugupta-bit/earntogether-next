@@ -4,8 +4,8 @@
   "description": "Earn by sharing offers — pick a partner, share your link, get paid when someone joins.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#faf8f5",
-  "theme_color": "#d1692f",
+  "background_color": "#f7f0dd",
+  "theme_color": "#0e7a52",
   "orientation": "portrait-primary",
   "icons": [
     { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },

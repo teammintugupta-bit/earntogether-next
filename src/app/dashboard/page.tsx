@@ -76,14 +76,14 @@ export default function DashboardPage() {
   if (status !== "authenticated") {
     return (
       <div className="mx-auto max-w-[420px] px-5 py-14 text-center">
-        <div className="perforated-top rounded-sm border border-[#2a2319]/15 bg-[#fbf6ea] p-7 shadow-[2px_3px_0_rgba(42,35,25,0.08)]">
+        <div className="perforated-top rounded-sm border border-[#15281f]/15 bg-[#fffbf1] p-7 shadow-[2px_3px_0_rgba(42,35,25,0.08)]">
           <h2 className="mb-1.5 text-xl font-bold">Set up your earner profile</h2>
-          <p className="mb-5 text-sm text-[#6b5a3f]">Log in or create a profile to see your referral dashboard.</p>
+          <p className="mb-5 text-sm text-[#55614f]">Log in or create a profile to see your referral dashboard.</p>
           <div className="flex gap-2">
-            <Link href="/signup" className="flex-1 rounded-xl bg-[#a23b2e] py-3 text-center font-bold text-white">
+            <Link href="/signup" className="flex-1 rounded-xl bg-[#0e7a52] py-3 text-center font-bold text-white">
               Sign up
             </Link>
-            <Link href="/login" className="flex-1 rounded-xl border border-[#e3d6b4] py-3 text-center font-bold">
+            <Link href="/login" className="flex-1 rounded-xl border border-[#e6d7ae] py-3 text-center font-bold">
               Log in
             </Link>
           </div>
@@ -113,7 +113,7 @@ export default function DashboardPage() {
     <div className="mx-auto max-w-5xl px-5 py-10">
       <div className="mb-5 flex items-baseline justify-between">
         <h2 className="text-xl font-bold">Your dashboard</h2>
-        <span className="text-[13.5px] text-[#6b5a3f]">Signed in as {session?.user?.name}</span>
+        <span className="text-[13.5px] text-[#55614f]">Signed in as {session?.user?.name}</span>
       </div>
 
       <div className="grid gap-3.5 sm:grid-cols-4">
@@ -125,9 +125,9 @@ export default function DashboardPage() {
 
       <div className="mt-5 grid gap-3.5 md:grid-cols-2">
         {/* Daily check-in */}
-        <div className="rounded-sm border border-[#2a2319]/15 bg-[#fbf6ea] p-5">
+        <div className="rounded-sm border border-[#15281f]/15 bg-[#fffbf1] p-5">
           <h3 className="mb-1 font-bold">Daily check-in</h3>
-          <p className="mb-3 text-[13px] text-[#6b5a3f]">
+          <p className="mb-3 text-[13px] text-[#55614f]">
             {checkin?.currentStreak
               ? `Current streak: ${checkin.currentStreak} day${checkin.currentStreak === 1 ? "" : "s"} (best: ${checkin.longestStreak})`
               : "Check in once a day to build a streak and earn bonus points."}
@@ -135,16 +135,16 @@ export default function DashboardPage() {
           <button
             onClick={doCheckin}
             disabled={checkingIn || checkin?.checkedInToday}
-            className="w-full rounded-[9px] bg-[#2a2319] py-2.5 text-sm font-bold text-white disabled:bg-[#cbbf9e] disabled:text-[#9c8f6c]"
+            className="w-full press-stamp rounded-[9px] bg-[#15281f] py-2.5 text-sm font-bold text-white disabled:bg-[#cdbf9b] disabled:text-[#8d8163]"
           >
             {checkin?.checkedInToday ? "Checked in for today ✓" : checkingIn ? "Checking in…" : "Check in now"}
           </button>
         </div>
 
         {/* Invite friends */}
-        <div className="rounded-sm border border-[#2a2319]/15 bg-[#fbf6ea] p-5">
+        <div className="rounded-sm border border-[#15281f]/15 bg-[#fffbf1] p-5">
           <h3 className="mb-1 font-bold">Invite friends</h3>
-          <p className="mb-3 text-[13px] text-[#6b5a3f]">
+          <p className="mb-3 text-[13px] text-[#55614f]">
             Earn 50 pts for every friend who joins EarnTogether with your link
             {profile ? ` · ${profile.invitesCount} invited so far` : ""}.
           </p>
@@ -152,11 +152,11 @@ export default function DashboardPage() {
             <input
               readOnly
               value={inviteUrl()}
-              className="flex-1 rounded-[9px] border border-[#e3d6b4] bg-[#f1e8d4] px-2.5 py-2 text-xs text-[#6b5a3f]"
+              className="flex-1 rounded-[9px] border border-[#e6d7ae] bg-[#f7f0dd] px-2.5 py-2 text-xs text-[#55614f]"
             />
             <button
               onClick={copyInvite}
-              className="rounded-[9px] bg-[#2a2319] px-3 py-2 text-xs font-bold text-white hover:bg-black"
+              className="press-stamp rounded-[9px] bg-[#15281f] px-3 py-2 text-xs font-bold text-white transition-colors hover:bg-black"
             >
               Copy
             </button>
@@ -170,7 +170,7 @@ export default function DashboardPage() {
           <span
             key={b.label}
             className={`rounded-full px-3 py-1.5 text-xs font-bold ${
-              b.earned ? "bg-[#e2e8d2] text-[#1f4035]" : "bg-[#e7e0c8] text-[#9c8f6c]"
+              b.earned ? "bg-[#fbeec2] text-[#7a5206]" : "bg-[#ece3c8] text-[#8d8163]"
             }`}
           >
             {b.earned ? "✓ " : "☐ "}
@@ -179,10 +179,10 @@ export default function DashboardPage() {
         ))}
       </div>
 
-      <div className="mt-5 overflow-hidden rounded-sm border border-[#2a2319]/15 bg-[#fbf6ea]">
+      <div className="mt-5 overflow-hidden rounded-sm border border-[#15281f]/15 bg-[#fffbf1]">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-[#e3d6b4] bg-[#fcfbf9] text-left text-xs font-bold tracking-wide text-[#6b5a3f] uppercase">
+            <tr className="border-b border-[#e6d7ae] bg-[#fdf8ee] text-left text-xs font-bold tracking-wide text-[#55614f] uppercase">
               <th className="px-4 py-3">Offer</th>
               <th className="px-4 py-3">Your link</th>
               <th className="px-4 py-3">Clicks</th>
@@ -193,20 +193,20 @@ export default function DashboardPage() {
           <tbody>
             {!links || links.length === 0 ? (
               <tr>
-                <td colSpan={5} className="px-4 py-10 text-center text-[#6b5a3f]">
+                <td colSpan={5} className="px-4 py-10 text-center text-[#55614f]">
                   No referral links yet — head to Offers to create your first one.
                 </td>
               </tr>
             ) : (
               links.map((l) => (
-                <tr key={l.id} className="border-b border-[#e3d6b4] last:border-none">
+                <tr key={l.id} className="border-b border-[#e6d7ae] last:border-none">
                   <td className="px-4 py-3.5 font-semibold">{l.offerName}</td>
-                  <td className="px-4 py-3.5 text-xs text-[#6b5a3f]">/r/{l.code}</td>
+                  <td className="px-4 py-3.5 text-xs text-[#55614f]">/r/{l.code}</td>
                   <td className="px-4 py-3.5">{l.clicks}</td>
                   <td className="px-4 py-3.5">
                     <span
                       className={`rounded-full px-2.5 py-1 text-xs font-bold ${
-                        l.conversions > 0 ? "bg-[#e2e8d2] text-[#1f4035]" : "bg-[#e7e0c8] text-[#6b5a3f]"
+                        l.conversions > 0 ? "bg-[#fbeec2] text-[#7a5206]" : "bg-[#ece3c8] text-[#55614f]"
                       }`}
                     >
                       {l.conversions > 0 ? `${l.conversions} joined` : "Waiting"}
@@ -221,7 +221,7 @@ export default function DashboardPage() {
       </div>
 
       {toast && (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 rounded-xl bg-[#2a2319] px-5 py-3 text-sm font-semibold text-white shadow-lg">
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 rounded-xl bg-[#15281f] px-5 py-3 text-sm font-semibold text-white shadow-lg">
           {toast}
         </div>
       )}
@@ -231,9 +231,9 @@ export default function DashboardPage() {
 
 function Stat({ n, l }: { n: number; l: string }) {
   return (
-    <div className="rounded-sm border border-[#2a2319]/15 bg-[#fbf6ea] p-4.5">
+    <div className="rounded-sm border border-[#15281f]/15 bg-[#fffbf1] p-4.5">
       <div className="text-2xl font-extrabold">{n}</div>
-      <div className="mt-0.5 text-[13px] text-[#6b5a3f]">{l}</div>
+      <div className="mt-0.5 text-[13px] text-[#55614f]">{l}</div>
     </div>
   );
 }

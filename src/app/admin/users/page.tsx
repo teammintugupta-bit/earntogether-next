@@ -95,7 +95,7 @@ export default function AdminUsersPage() {
 
   if (status !== "authenticated" || forbidden) {
     return (
-      <div className="mx-auto max-w-[420px] px-5 py-14 text-center text-sm text-[#6b5a3f]">
+      <div className="mx-auto max-w-[420px] px-5 py-14 text-center text-sm text-[#55614f]">
         You don&apos;t have access to this page.
       </div>
     );
@@ -107,7 +107,7 @@ export default function AdminUsersPage() {
     <div className="mx-auto max-w-4xl px-5 py-10">
       <AdminTabs />
       <h2 className="mb-1 text-xl font-bold">Users</h2>
-      <p className="mb-5 text-[13px] text-[#6b5a3f]">{total.toLocaleString("en-IN")} total.</p>
+      <p className="mb-5 text-[13px] text-[#55614f]">{total.toLocaleString("en-IN")} total.</p>
 
       <input
         value={q}
@@ -116,18 +116,18 @@ export default function AdminUsersPage() {
           setQ(e.target.value);
         }}
         placeholder="Search by name, phone, email, or referral code"
-        className="mb-5 w-full rounded-[10px] border border-[#e3d6b4] bg-white px-3.5 py-2.5 text-sm"
+        className="mb-5 w-full rounded-[10px] border border-[#e6d7ae] bg-white px-3.5 py-2.5 text-sm"
       />
 
-      <div className="overflow-hidden rounded-sm border border-[#2a2319]/15 bg-[#fbf6ea]">
+      <div className="overflow-hidden rounded-sm border border-[#15281f]/15 bg-[#fffbf1]">
         {!rows ? (
-          <div className="px-4 py-8 text-center text-[#6b5a3f]">Loading…</div>
+          <div className="px-4 py-8 text-center text-[#55614f]">Loading…</div>
         ) : rows.length === 0 ? (
-          <div className="px-4 py-8 text-center text-[#6b5a3f]">No users match.</div>
+          <div className="px-4 py-8 text-center text-[#55614f]">No users match.</div>
         ) : (
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-[#2a2319]/15 bg-[#f1e8d4] text-left text-xs font-bold tracking-wide text-[#6b5a3f] uppercase">
+              <tr className="border-b border-[#15281f]/15 bg-[#f7f0dd] text-left text-xs font-bold tracking-wide text-[#55614f] uppercase">
                 <th className="px-4 py-3">User</th>
                 <th className="px-4 py-3">Balance</th>
                 <th className="px-4 py-3">Joined</th>
@@ -137,22 +137,22 @@ export default function AdminUsersPage() {
             </thead>
             <tbody>
               {rows.map((u) => (
-                <tr key={u.id} className="border-b border-[#2a2319]/10 align-top last:border-none">
+                <tr key={u.id} className="border-b border-[#15281f]/10 align-top last:border-none">
                   <td className="px-4 py-3.5">
                     <div className="font-semibold">{u.name}</div>
-                    <div className="text-xs text-[#6b5a3f]">{u.phone ?? u.email ?? "—"}</div>
-                    <div className="font-mono text-xs text-[#6b5a3f]">{u.referralCode}</div>
+                    <div className="text-xs text-[#55614f]">{u.phone ?? u.email ?? "—"}</div>
+                    <div className="font-mono text-xs text-[#55614f]">{u.referralCode}</div>
                   </td>
                   <td className="px-4 py-3.5 font-mono font-bold" style={{ fontVariantNumeric: "tabular-nums" }}>
                     {u.balance}
                   </td>
-                  <td className="px-4 py-3.5 text-xs text-[#6b5a3f]">
+                  <td className="px-4 py-3.5 text-xs text-[#55614f]">
                     {new Date(u.createdAt).toLocaleDateString("en-IN")}
                   </td>
                   <td className="px-4 py-3.5">
                     <span
                       className={`rounded-full px-2.5 py-1 text-xs font-bold ${
-                        u.isAdmin ? "bg-[#e2e8d2] text-[#1f4035]" : "bg-[#e3d6b4]/60 text-[#6b5a3f]"
+                        u.isAdmin ? "bg-[#fbeec2] text-[#7a5206]" : "bg-[#e6d7ae]/60 text-[#55614f]"
                       }`}
                     >
                       {u.isAdmin ? "Admin" : "Member"}
@@ -163,33 +163,33 @@ export default function AdminUsersPage() {
                       <button
                         disabled={acting === u.id}
                         onClick={() => toggleAdmin(u.id)}
-                        className="rounded-lg border border-[#2a2319]/15 px-2.5 py-1 text-left text-xs font-semibold text-[#2a2319] hover:border-[#a23b2e] disabled:opacity-60"
+                        className="rounded-lg border border-[#15281f]/15 px-2.5 py-1 text-left text-xs font-semibold text-[#15281f] hover:border-[#0e7a52] disabled:opacity-60"
                       >
                         {u.isAdmin ? "Remove admin" : "Make admin"}
                       </button>
                       {adjustingId === u.id ? (
-                        <div className="flex flex-col gap-1.5 rounded-lg border border-[#2a2319]/15 bg-white p-2">
+                        <div className="flex flex-col gap-1.5 rounded-lg border border-[#15281f]/15 bg-white p-2">
                           <input
                             value={adjustAmount}
                             onChange={(e) => setAdjustAmount(e.target.value)}
                             placeholder="± points"
-                            className="rounded border border-[#e3d6b4] px-2 py-1 text-xs"
+                            className="rounded border border-[#e6d7ae] px-2 py-1 text-xs"
                           />
                           <input
                             value={adjustReason}
                             onChange={(e) => setAdjustReason(e.target.value)}
                             placeholder="Reason"
-                            className="rounded border border-[#e3d6b4] px-2 py-1 text-xs"
+                            className="rounded border border-[#e6d7ae] px-2 py-1 text-xs"
                           />
                           <div className="flex gap-1.5">
                             <button
                               disabled={acting === u.id}
                               onClick={() => submitAdjustment(u.id)}
-                              className="rounded bg-[#1f4035] px-2 py-1 text-xs font-bold text-white disabled:opacity-60"
+                              className="rounded bg-[#7a5206] px-2 py-1 text-xs font-bold text-white disabled:opacity-60"
                             >
                               Save
                             </button>
-                            <button onClick={() => setAdjustingId(null)} className="rounded border border-[#2a2319]/15 px-2 py-1 text-xs">
+                            <button onClick={() => setAdjustingId(null)} className="rounded border border-[#15281f]/15 px-2 py-1 text-xs">
                               Cancel
                             </button>
                           </div>
@@ -197,7 +197,7 @@ export default function AdminUsersPage() {
                       ) : (
                         <button
                           onClick={() => setAdjustingId(u.id)}
-                          className="rounded-lg border border-[#2a2319]/15 px-2.5 py-1 text-left text-xs font-semibold text-[#2a2319] hover:border-[#a23b2e]"
+                          className="rounded-lg border border-[#15281f]/15 px-2.5 py-1 text-left text-xs font-semibold text-[#15281f] hover:border-[#0e7a52]"
                         >
                           Adjust points
                         </button>
@@ -216,17 +216,17 @@ export default function AdminUsersPage() {
           <button
             disabled={page <= 1}
             onClick={() => setPage((p) => Math.max(1, p - 1))}
-            className="rounded-lg border border-[#2a2319]/15 px-3 py-1.5 disabled:opacity-40"
+            className="rounded-lg border border-[#15281f]/15 px-3 py-1.5 disabled:opacity-40"
           >
             Prev
           </button>
-          <span className="text-[#6b5a3f]">
+          <span className="text-[#55614f]">
             Page {page} of {totalPages}
           </span>
           <button
             disabled={page >= totalPages}
             onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-            className="rounded-lg border border-[#2a2319]/15 px-3 py-1.5 disabled:opacity-40"
+            className="rounded-lg border border-[#15281f]/15 px-3 py-1.5 disabled:opacity-40"
           >
             Next
           </button>
@@ -234,7 +234,7 @@ export default function AdminUsersPage() {
       )}
 
       {toast && (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 rounded-xl bg-[#2a2319] px-5 py-3 text-sm font-semibold text-white shadow-lg">
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 rounded-xl bg-[#15281f] px-5 py-3 text-sm font-semibold text-white shadow-lg">
           {toast}
         </div>
       )}

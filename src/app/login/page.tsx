@@ -37,9 +37,9 @@ function LoginForm() {
 
   return (
     <div className="mx-auto max-w-[420px] px-5 py-14">
-      <div className="perforated-top rounded-sm border border-[#2a2319]/15 bg-[#fbf6ea] p-7 text-center shadow-[2px_3px_0_rgba(42,35,25,0.08)]">
+      <div className="perforated-top rounded-sm border border-[#15281f]/15 bg-[#fffbf1] p-7 text-center shadow-[2px_3px_0_rgba(42,35,25,0.08)]">
         <h2 className="mb-1.5 text-xl font-bold">Log in</h2>
-        <p className="mb-5 text-sm text-[#6b5a3f]">
+        <p className="mb-5 text-sm text-[#55614f]">
           {justCreated ? "Account created — log in to start earning." : "Welcome back."}
         </p>
         <form onSubmit={handleSubmit} className="flex flex-col gap-3 text-left">
@@ -48,24 +48,24 @@ function LoginForm() {
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
             placeholder="Mobile number"
-            className="rounded-[10px] border border-[#e3d6b4] px-3.5 py-3 text-sm"
+            className="rounded-[10px] border border-[#e6d7ae] px-3.5 py-3 text-sm"
           />
           <PasswordInput value={password} onChange={setPassword} autoComplete="current-password" />
-          <Link href="/forgot-password" className="-mt-1 text-xs font-semibold text-[#a23b2e]">
+          <Link href="/forgot-password" className="-mt-1 text-xs font-semibold text-[#0e7a52]">
             Forgot password?
           </Link>
           {error && <p className="text-sm font-medium text-red-600">{error}</p>}
           <button
             disabled={loading}
-            className="mt-1 rounded-xl bg-[#a23b2e] py-3 font-bold text-white hover:bg-[#7e2a20] disabled:opacity-60"
+            className="mt-1 rounded-xl bg-[#0e7a52] py-3 font-bold text-white hover:bg-[#0a5c3e] disabled:opacity-60"
           >
             {loading ? "Logging in…" : "Log in"}
           </button>
         </form>
         <GoogleButton />
-        <p className="mt-4 text-sm text-[#6b5a3f]">
+        <p className="mt-4 text-sm text-[#55614f]">
           New here?{" "}
-          <Link href="/signup" className="font-semibold text-[#a23b2e]">
+          <Link href="/signup" className="font-semibold text-[#0e7a52]">
             Create a profile
           </Link>
         </p>

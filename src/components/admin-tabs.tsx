@@ -15,7 +15,7 @@ const TABS = [
 export default function AdminTabs() {
   const pathname = usePathname();
   return (
-    <div className="mb-6 flex flex-wrap gap-1 border-b border-[#e3d6b4]">
+    <div className="mb-6 flex flex-wrap gap-1 border-b border-[#e6d7ae]">
       {TABS.map((t) => {
         const active = t.href === "/admin" ? pathname === "/admin" : pathname.startsWith(t.href);
         return (
@@ -23,7 +23,7 @@ export default function AdminTabs() {
             key={t.href}
             href={t.href}
             className={`-mb-px rounded-t-lg border-b-2 px-4 py-2 text-sm font-semibold transition-colors ${
-              active ? "border-[#a23b2e] text-[#2a2319]" : "border-transparent text-[#6b5a3f] hover:text-[#2a2319]"
+              active ? "border-[#0e7a52] text-[#15281f]" : "border-transparent text-[#55614f] hover:text-[#15281f]"
             }`}
           >
             {t.label}

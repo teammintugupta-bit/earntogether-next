@@ -43,10 +43,10 @@ export default function HeroStats({ stats }: { stats: Stats }) {
   return (
     <div
       ref={cardRef}
-      className="perforated-top relative rounded-sm border border-[#2a2319]/15 bg-[#fbf6ea] px-6 pt-8 pb-6 shadow-[2px_3px_0_rgba(42,35,25,0.08)]"
+      className="perforated-top relative rounded-sm border border-[#15281f]/15 bg-[#fffbf1] px-6 pt-8 pb-6 shadow-[2px_3px_0_rgba(42,35,25,0.08)]"
     >
       <div
-        className="absolute -top-3 -right-3 flex h-16 w-16 rotate-[9deg] items-center justify-center rounded-full border-[1.5px] border-[#a23b2e] text-center text-[8.5px] leading-tight font-bold tracking-wide text-[#a23b2e]"
+        className="absolute -top-3 -right-3 flex h-16 w-16 rotate-[9deg] items-center justify-center rounded-full border-[1.5px] border-[#0e7a52] text-center text-[8.5px] leading-tight font-bold tracking-wide text-[#0e7a52]"
         style={{ fontFamily: "Georgia, serif" }}
         aria-hidden="true"
       >
@@ -55,15 +55,15 @@ export default function HeroStats({ stats }: { stats: Stats }) {
         FEE
       </div>
 
-      <div className="font-ledger mb-3 text-[13px] text-[#6b5a3f]">Ledger — live totals</div>
+      <div className="font-ledger mb-3 text-[13px] text-[#55614f]">Ledger — live totals</div>
       {rows.map((row) => (
-        <div key={row.key} className="flex items-baseline justify-between border-b border-dashed border-[#2a2319]/20 py-2.5 last:border-none">
-          <span className="text-[13.5px] text-[#6b5a3f]">{row.label}</span>
+        <div key={row.key} className="flex items-baseline justify-between border-b border-dashed border-[#15281f]/20 py-2.5 last:border-none">
+          <span className="text-[13.5px] text-[#55614f]">{row.label}</span>
           <span
             ref={(el) => {
               counterRefs.current[row.key] = el;
             }}
-            className="font-mono-ledger text-lg font-bold text-[#2a2319]"
+            className="font-mono-ledger text-lg font-bold text-[#15281f]"
           >
             0
           </span>

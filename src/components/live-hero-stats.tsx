@@ -30,11 +30,10 @@ export default async function LiveHeroStats() {
 export async function LiveStatsBanner() {
   const stats = await getPlatformStats();
   return (
-    <div className="mt-10 rounded-2xl bg-[#e2e8d2] px-5 py-4 text-sm text-[#1f4035]">
-      Platform totals above are read live from the database — {stats.users} people signed up,{" "}
-      {stats.conversions} tracked referrals, {stats.pointsAwarded} points awarded so far. Partner offers in this
-      build are illustrative; wire in a real affiliate partner&apos;s webhook to the <code>/api/convert/[code]</code>{" "}
-      route to go live.
+    <div className="mt-10 rounded-2xl bg-[#fbeec2] px-5 py-4 text-sm text-[#7a5206]">
+      Live from the ledger — {stats.users.toLocaleString("en-IN")} people signed up,{" "}
+      {stats.conversions.toLocaleString("en-IN")} tracked referrals, and{" "}
+      {stats.pointsAwarded.toLocaleString("en-IN")} points awarded so far.
     </div>
   );
 }

@@ -43,15 +43,15 @@ function GoContent() {
   if (externalUrl) {
     return (
       <div className="mx-auto max-w-[460px] px-5 py-14">
-        <div className="perforated-top rounded-sm border border-[#2a2319]/15 bg-[#fbf6ea] p-7 text-center shadow-[2px_3px_0_rgba(42,35,25,0.08)]">
+        <div className="perforated-top rounded-sm border border-[#15281f]/15 bg-[#fffbf1] p-7 text-center shadow-[2px_3px_0_rgba(42,35,25,0.08)]">
           <h2 className="mb-1.5 text-xl font-bold">Join {offerName}</h2>
-          <p className="mb-5 text-sm text-[#6b5a3f]">
+          <p className="mb-5 text-sm text-[#55614f]">
             Complete the offer on {offerName}&apos;s own site, then come back here and confirm — that&apos;s what
             credits the referrer&apos;s points.
           </p>
 
           {submitted ? (
-            <div className="rounded-xl bg-[#e2e8d2] p-5 text-[#1f4035]">
+            <div className="rounded-xl bg-[#fbeec2] p-5 text-[#7a5206]">
               <div className="mb-1 text-2xl font-extrabold">+{pointsAwarded} points</div>
               <p className="text-sm">Credited to the referrer&apos;s wallet. Go check the dashboard.</p>
             </div>
@@ -62,14 +62,14 @@ function GoContent() {
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => setVisitedPartner(true)}
-                className="rounded-xl bg-[#1f4035] py-3 text-center font-bold text-white hover:bg-[#16302a]"
+                className="rounded-xl bg-[#7a5206] py-3 text-center font-bold text-white hover:bg-[#16302a]"
               >
                 1. Go to {offerName} →
               </a>
               <button
                 disabled={loading || !code}
                 onClick={confirmCompletion}
-                className="rounded-xl bg-[#a23b2e] py-3 font-bold text-white hover:bg-[#7e2a20] disabled:opacity-60"
+                className="rounded-xl bg-[#0e7a52] py-3 font-bold text-white hover:bg-[#0a5c3e] disabled:opacity-60"
               >
                 {loading ? "Confirming…" : visitedPartner ? "2. I've completed it" : "I've already completed it"}
               </button>
@@ -77,7 +77,7 @@ function GoContent() {
             </div>
           )}
 
-          <Link href="/dashboard" className="mt-5 inline-block text-sm font-semibold text-[#a23b2e]">
+          <Link href="/dashboard" className="mt-5 inline-block text-sm font-semibold text-[#0e7a52]">
             Back to dashboard →
           </Link>
         </div>
@@ -87,14 +87,14 @@ function GoContent() {
 
   return (
     <div className="mx-auto max-w-[460px] px-5 py-14">
-      <div className="perforated-top rounded-sm border border-[#2a2319]/15 bg-[#fbf6ea] p-7 text-center shadow-[2px_3px_0_rgba(42,35,25,0.08)]">
+      <div className="perforated-top rounded-sm border border-[#15281f]/15 bg-[#fffbf1] p-7 text-center shadow-[2px_3px_0_rgba(42,35,25,0.08)]">
         <h2 className="mb-1.5 text-xl font-bold">Join {offerName}</h2>
-        <p className="mb-5 text-sm text-[#6b5a3f]">
+        <p className="mb-5 text-sm text-[#55614f]">
           Complete the signup with {offerName}, then confirm it below to credit the referrer&apos;s points.
         </p>
 
         {submitted ? (
-          <div className="rounded-xl bg-[#e2e8d2] p-5 text-[#1f4035]">
+          <div className="rounded-xl bg-[#fbeec2] p-5 text-[#7a5206]">
             <div className="mb-1 text-2xl font-extrabold">+{pointsAwarded} points</div>
             <p className="text-sm">Credited to the referrer&apos;s wallet. Go check the dashboard.</p>
           </div>
@@ -105,18 +105,18 @@ function GoContent() {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Your name"
-              className="rounded-[10px] border border-[#e3d6b4] px-3.5 py-3 text-sm"
+              className="rounded-[10px] border border-[#e6d7ae] px-3.5 py-3 text-sm"
             />
             <button
               disabled={loading || !code}
-              className="rounded-xl bg-[#2a2319] py-3 font-bold text-white hover:bg-black disabled:opacity-60"
+              className="rounded-xl bg-[#15281f] py-3 font-bold text-white hover:bg-black disabled:opacity-60"
             >
               {loading ? "Submitting…" : "Complete signup"}
             </button>
           </form>
         )}
 
-        <Link href="/dashboard" className="mt-5 inline-block text-sm font-semibold text-[#a23b2e]">
+        <Link href="/dashboard" className="mt-5 inline-block text-sm font-semibold text-[#0e7a52]">
           Back to dashboard →
         </Link>
       </div>

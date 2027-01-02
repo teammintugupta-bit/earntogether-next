@@ -1,7 +1,7 @@
 export default function PrivacyPage() {
   return (
-    <div className="mx-auto max-w-2xl px-5 py-10 text-sm leading-relaxed text-[#3a352e]">
-      <h1 className="mb-5 text-xl font-bold text-[#2a2319]">Privacy policy</h1>
+    <div className="mx-auto max-w-2xl px-5 py-10 text-sm leading-relaxed text-[#1c2e24]">
+      <h1 className="mb-5 text-xl font-bold text-[#15281f]">Privacy policy</h1>
 
       <p className="mb-4">
         EarnTogether collects only what it needs to run your referral account: your name, phone

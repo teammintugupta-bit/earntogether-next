@@ -27,14 +27,14 @@ export default function PasswordInput({
         placeholder={placeholder}
         autoComplete={autoComplete}
         minLength={minLength}
-        className="w-full rounded-[10px] border border-[#e3d6b4] px-3.5 py-3 pr-11 text-sm"
+        className="w-full rounded-[10px] border border-[#e6d7ae] px-3.5 py-3 pr-11 text-sm"
       />
       <button
         type="button"
         onClick={() => setShow((s) => !s)}
         aria-label={show ? "Hide password" : "Show password"}
         aria-pressed={show}
-        className="absolute top-1/2 right-2 -translate-y-1/2 rounded-md px-1.5 py-1 text-xs font-semibold text-[#6b5a3f] hover:text-[#2a2319]"
+        className="absolute top-1/2 right-2 -translate-y-1/2 rounded-md px-1.5 py-1 text-xs font-semibold text-[#55614f] hover:text-[#15281f]"
       >
         {show ? "Hide" : "Show"}
       </button>
