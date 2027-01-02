@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSession, signOut } from "next-auth/react";
 import { useEffect, useState } from "react";
+import LogoMark from "./logo-mark";
 
 const LINKS = [
   { href: "/", label: "Home" },
@@ -42,8 +43,8 @@ export default function Navbar() {
     <header className="sticky top-0 z-50 border-b border-[#e3d6b4] bg-[#f1e8d4]/90 backdrop-blur">
       <nav className="mx-auto flex max-w-5xl items-center justify-between px-5 py-3.5">
         <Link href="/" className="flex items-center gap-2.5 font-extrabold text-[19px] text-[#2a2319]">
-          <span className="flex h-8 w-8 items-center justify-center rounded-[9px] bg-[#1f4035] text-[13px] font-extrabold text-[#ffd9ba]">
-            ET
+          <span className="flex h-8 w-8 items-center justify-center rounded-[9px] bg-[#1f4035]">
+            <LogoMark size={20} />
           </span>
           EarnTogether
         </Link>
