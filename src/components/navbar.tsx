@@ -15,8 +15,9 @@ const LINKS = [
 
 export default function Navbar() {
   const pathname = usePathname();
-  const { data: session, status } = useSession();
+  const { status } = useSession();
   const [points, setPoints] = useState<number | null>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
 
   useEffect(() => {
     if (status !== "authenticated") return;
@@ -24,13 +25,18 @@ export default function Navbar() {
     fetch("/api/wallet")
       .then((r) => r.json())
       .then((d) => {
-        if (!cancelled) setPoints(d.balance ?? 0);
+        if (!cancelled) {
+          setPoints(d.balance ?? 0);
+          setIsAdmin(Boolean(d.isAdmin));
+        }
       })
       .catch(() => {});
     return () => {
       cancelled = true;
     };
   }, [status, pathname]);
+
+  const links = isAdmin ? [...LINKS, { href: "/admin/payouts", label: "Admin" }] : LINKS;
 
   return (
     <header className="sticky top-0 z-50 border-b border-[#e3d6b4] bg-[#f1e8d4]/90 backdrop-blur">
@@ -43,7 +49,7 @@ export default function Navbar() {
         </Link>
 
         <div className="hidden gap-1 rounded-full border border-[#e3d6b4] bg-white p-1 sm:flex">
-          {LINKS.map((l) => (
+          {links.map((l) => (
             <Link
               key={l.href}
               href={l.href}
@@ -82,7 +88,7 @@ export default function Navbar() {
         </div>
       </nav>
       <div className="flex justify-center gap-1 border-t border-[#e3d6b4] bg-white px-2 py-1.5 sm:hidden">
-        {LINKS.map((l) => (
+        {links.map((l) => (
           <Link
             key={l.href}
             href={l.href}

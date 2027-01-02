@@ -28,5 +28,6 @@ export async function GET() {
     history,
     redemptions: redemptionHistory,
     upiId: user?.upiId ?? null,
+    isAdmin: user?.isAdmin ?? false,
   });
 }
