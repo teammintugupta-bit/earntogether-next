@@ -12,7 +12,19 @@ type Offer = {
   payoutLabel: string | null;
   active: number;
   externalUrl: string | null;
+  color: string | null;
+  initials: string | null;
+  logoUrl: string | null;
 };
+
+function readFileAsDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(file);
+  });
+}
 
 export default function AdminSettingsPage() {
   const { status } = useSession();
@@ -32,7 +44,48 @@ export default function AdminSettingsPage() {
   const [newOfferPoints, setNewOfferPoints] = useState("");
   const [newOfferPayout, setNewOfferPayout] = useState("");
   const [newOfferExternalUrl, setNewOfferExternalUrl] = useState("");
+  const [newOfferColor, setNewOfferColor] = useState("#a23b2e");
+  const [newOfferLogoUrl, setNewOfferLogoUrl] = useState<string | null>(null);
   const [creatingOffer, setCreatingOffer] = useState(false);
+  const [logoError, setLogoError] = useState<string | null>(null);
+  const [uploadingLogoFor, setUploadingLogoFor] = useState<string | null>(null);
+
+  const MAX_LOGO_BYTES = 300 * 1024;
+
+  async function handleLogoFile(file: File | undefined, onDone: (dataUrl: string) => void) {
+    setLogoError(null);
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      setLogoError("Please choose an image file");
+      return;
+    }
+    if (file.size > MAX_LOGO_BYTES) {
+      setLogoError("Image is too large — please use one under 300KB");
+      return;
+    }
+    const dataUrl = await readFileAsDataUrl(file);
+    onDone(dataUrl);
+  }
+
+  async function uploadExistingOfferLogo(id: string, file: File | undefined) {
+    if (!file) return;
+    setUploadingLogoFor(id);
+    await handleLogoFile(file, async (dataUrl) => {
+      const res = await fetch(`/api/admin/offers/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ logoUrl: dataUrl }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setToast("Logo updated");
+        load();
+      } else {
+        setToast(data.error ?? "Could not upload logo");
+      }
+    });
+    setUploadingLogoFor(null);
+  }
 
   const load = useCallback(async () => {
     const [settingsRes, offersRes] = await Promise.all([fetch("/api/admin/settings"), fetch("/api/admin/offers")]);
@@ -112,6 +165,8 @@ export default function AdminSettingsPage() {
         pointsPerConversion: newOfferPoints,
         payoutLabel: newOfferPayout || undefined,
         externalUrl: newOfferExternalUrl || undefined,
+        color: newOfferColor || undefined,
+        logoUrl: newOfferLogoUrl || undefined,
       }),
     });
     const data = await res.json();
@@ -123,6 +178,8 @@ export default function AdminSettingsPage() {
       setNewOfferPoints("");
       setNewOfferPayout("");
       setNewOfferExternalUrl("");
+      setNewOfferColor("#a23b2e");
+      setNewOfferLogoUrl(null);
       load();
     } else {
       setToast(data.error ?? "Could not add offer");
@@ -263,10 +320,44 @@ export default function AdminSettingsPage() {
             className="rounded-[10px] border border-[#e3d6b4] bg-white px-3 py-2 text-sm"
           />
         </label>
+        <label className="flex flex-col gap-1.5 text-sm" style={{ width: 110 }}>
+          <span className="font-semibold text-[#2a2319]">Badge color</span>
+          <div className="flex items-center gap-2">
+            <input
+              type="color"
+              value={newOfferColor}
+              onChange={(e) => setNewOfferColor(e.target.value)}
+              className="h-10 w-10 cursor-pointer rounded-lg border border-[#e3d6b4] bg-white p-1"
+            />
+            <input
+              value={newOfferColor}
+              onChange={(e) => setNewOfferColor(e.target.value)}
+              className="w-20 rounded-[10px] border border-[#e3d6b4] bg-white px-2 py-2 font-mono text-xs"
+            />
+          </div>
+        </label>
+        <label className="flex flex-col gap-1.5 text-sm" style={{ width: 200 }}>
+          <span className="font-semibold text-[#2a2319]">Logo (optional)</span>
+          <div className="flex items-center gap-2">
+            {newOfferLogoUrl && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={newOfferLogoUrl} alt="" className="h-10 w-10 rounded-lg border border-[#e3d6b4] bg-white object-contain p-1" />
+            )}
+            <input
+              type="file"
+              accept="image/*"
+              onChange={(e) => handleLogoFile(e.target.files?.[0], setNewOfferLogoUrl)}
+              className="flex-1 text-xs"
+            />
+          </div>
+        </label>
+        {logoError && <p className="w-full text-xs font-medium text-red-600">{logoError}</p>}
         <p className="w-full text-xs text-[#6b5a3f]">
-          Leave this blank for a simulated offer (our own demo signup page). Set it for a real outside partner (like
-          an exchange&apos;s own referral link) — visitors are sent there to actually sign up, then self-confirm
-          completion back on our site, since we have no webhook from a partner we don&apos;t have a real deal with.
+          Leave the URL blank for a simulated offer (our own demo signup page). Set it for a real outside partner
+          (like an exchange&apos;s own referral link) — visitors are sent there to actually sign up, then
+          self-confirm completion back on our site, since we have no webhook from a partner we don&apos;t have a
+          real deal with. Upload the partner&apos;s logo if you have the rights to use it for this promotion
+          (under ~300KB); otherwise it falls back to the colored initials badge.
         </p>
         <button
           disabled={creatingOffer}
@@ -293,7 +384,31 @@ export default function AdminSettingsPage() {
             <tbody>
               {offers.map((o) => (
                 <tr key={o.id} className={`border-b border-[#2a2319]/10 last:border-none ${o.active ? "" : "opacity-50"}`}>
-                  <td className="px-4 py-3.5 font-semibold">{o.name}</td>
+                  <td className="px-4 py-3.5 font-semibold">
+                    <div className="flex items-center gap-2">
+                      <label className="cursor-pointer" title="Click to upload/replace logo">
+                        {o.logoUrl ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={o.logoUrl} alt="" className="h-7 w-7 shrink-0 rounded-lg border border-[#e3d6b4] bg-white object-contain p-0.5" />
+                        ) : (
+                          <span
+                            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[10px] font-extrabold text-white"
+                            style={{ background: o.color ?? "#a23b2e" }}
+                          >
+                            {o.initials}
+                          </span>
+                        )}
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          disabled={uploadingLogoFor === o.id}
+                          onChange={(e) => uploadExistingOfferLogo(o.id, e.target.files?.[0])}
+                        />
+                      </label>
+                      {o.name}
+                    </div>
+                  </td>
                   <td className="px-4 py-3.5 text-xs text-[#6b5a3f]">{o.category}</td>
                   <td className="px-4 py-3.5">
                     <input

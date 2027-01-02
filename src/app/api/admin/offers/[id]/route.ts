@@ -14,7 +14,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   const [offer] = await db.select().from(offers).where(eq(offers.id, id)).limit(1);
   if (!offer) return NextResponse.json({ error: "Offer not found" }, { status: 404 });
 
-  const updates: { pointsPerConversion?: number; active?: number } = {};
+  const updates: { pointsPerConversion?: number; active?: number; logoUrl?: string | null } = {};
 
   if (body?.pointsPerConversion !== undefined) {
     const pointsPerConversion = Number(body.pointsPerConversion);
@@ -26,6 +26,24 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
 
   if (body?.active !== undefined) {
     updates.active = body.active ? 1 : 0;
+  }
+
+  if (body?.logoUrl !== undefined) {
+    const logoUrl = body.logoUrl ? String(body.logoUrl).trim() : null;
+    if (logoUrl) {
+      const isDataImage = /^data:image\/(png|jpe?g|webp|svg\+xml|gif);base64,/.test(logoUrl);
+      const isHttpImage = /^https?:\/\//.test(logoUrl);
+      if (!isDataImage && !isHttpImage) {
+        return NextResponse.json({ error: "Logo must be an uploaded image or an http(s) link" }, { status: 400 });
+      }
+      if (logoUrl.length > 400_000) {
+        return NextResponse.json(
+          { error: "Logo image is too large — use a smaller image (under ~300KB)" },
+          { status: 400 }
+        );
+      }
+    }
+    updates.logoUrl = logoUrl;
   }
 
   if (Object.keys(updates).length === 0) {

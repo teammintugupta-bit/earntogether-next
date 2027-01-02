@@ -76,6 +76,12 @@ export const offers = mysqlTable("offers", {
   // /r/[code] sends the visitor straight there instead of the simulated
   // /go demo page, and the visitor self-confirms completion on return.
   externalUrl: varchar("external_url", { length: 500 }),
+  // The offer's own uploaded logo: either a data: URI (uploaded file,
+  // stored inline — there's no blob storage wired up) or an https:// image
+  // link the admin pasted in. Falls back to the color+initials badge when
+  // unset. This is the admin's own upload/choice for an offer they manage,
+  // not something Claude sources on its own.
+  logoUrl: text("logo_url"),
 });
 
 export const offersRelations = relations(offers, ({ many }) => ({

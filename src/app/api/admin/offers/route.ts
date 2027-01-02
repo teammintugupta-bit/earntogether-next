@@ -32,6 +32,7 @@ export async function POST(req: NextRequest) {
   const description = body?.description ? String(body.description).trim() : null;
   const color = body?.color ? String(body.color).trim() : null;
   const externalUrl = body?.externalUrl ? String(body.externalUrl).trim() : null;
+  const logoUrl = body?.logoUrl ? String(body.logoUrl).trim() : null;
 
   if (externalUrl) {
     try {
@@ -39,6 +40,17 @@ export async function POST(req: NextRequest) {
       if (u.protocol !== "https:" && u.protocol !== "http:") throw new Error("bad protocol");
     } catch {
       return NextResponse.json({ error: "External URL must be a valid http(s) link" }, { status: 400 });
+    }
+  }
+
+  if (logoUrl) {
+    const isDataImage = /^data:image\/(png|jpe?g|webp|svg\+xml|gif);base64,/.test(logoUrl);
+    const isHttpImage = /^https?:\/\//.test(logoUrl);
+    if (!isDataImage && !isHttpImage) {
+      return NextResponse.json({ error: "Logo must be an uploaded image or an http(s) link" }, { status: 400 });
+    }
+    if (logoUrl.length > 400_000) {
+      return NextResponse.json({ error: "Logo image is too large — use a smaller image (under ~300KB)" }, { status: 400 });
     }
   }
 
@@ -72,6 +84,7 @@ export async function POST(req: NextRequest) {
     payoutLabel,
     active: 1,
     externalUrl,
+    logoUrl,
   });
 
   return NextResponse.json({ ok: true, id });

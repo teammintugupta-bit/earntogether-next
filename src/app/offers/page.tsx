@@ -11,6 +11,7 @@ type Offer = {
   description: string | null;
   color: string | null;
   initials: string | null;
+  logoUrl: string | null;
   pointsPerConversion: number;
   payoutLabel: string | null;
 };
@@ -96,12 +97,21 @@ export default function OffersPage() {
           return (
             <div key={o.id} className="flex flex-col gap-2.5 rounded-sm border border-[#2a2319]/15 bg-[#fbf6ea] p-5 shadow-[2px_3px_0_rgba(42,35,25,0.08)]">
               <div className="flex items-center gap-3">
-                <div
-                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl font-extrabold text-white"
-                  style={{ background: o.color ?? "#a23b2e" }}
-                >
-                  {o.initials}
-                </div>
+                {o.logoUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={o.logoUrl}
+                    alt={o.name}
+                    className="h-11 w-11 shrink-0 rounded-xl object-contain bg-white p-1"
+                  />
+                ) : (
+                  <div
+                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl font-extrabold text-white"
+                    style={{ background: o.color ?? "#a23b2e" }}
+                  >
+                    {o.initials}
+                  </div>
+                )}
                 <div>
                   <h4 className="font-bold">{o.name}</h4>
                   <div className="text-xs text-[#6b5a3f]">{o.category}</div>
