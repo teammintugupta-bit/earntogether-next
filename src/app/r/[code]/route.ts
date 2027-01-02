@@ -41,5 +41,6 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ code
   const landingUrl = new URL("/go", req.url);
   landingUrl.searchParams.set("code", code);
   landingUrl.searchParams.set("offer", offer?.name ?? link.offerId);
+  if (offer?.externalUrl) landingUrl.searchParams.set("url", offer.externalUrl);
   return NextResponse.redirect(landingUrl);
 }

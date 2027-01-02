@@ -3,6 +3,7 @@ import { db } from "@/db";
 import { conversions, referralLinks, users, redemptions } from "@/db/schema";
 import { eq, desc, isNotNull } from "drizzle-orm";
 import { requireAdminId } from "@/lib/current-user";
+import { maxEventsInWindow } from "@/lib/fraud-utils";
 
 export async function GET() {
   const adminId = await requireAdminId();
@@ -78,19 +79,14 @@ export async function GET() {
   }
 
   const rapidRedeemers = [...byUser.entries()]
-    .map(([id, v]) => {
-      const sorted = [...v.times].sort((a, b) => a.getTime() - b.getTime());
-      const windowMs = 24 * 60 * 60 * 1000;
-      let maxInWindow = 1;
-      for (let i = 0; i < sorted.length; i++) {
-        let count = 1;
-        for (let j = i + 1; j < sorted.length; j++) {
-          if (sorted[j].getTime() - sorted[i].getTime() <= windowMs) count++;
-        }
-        if (count > maxInWindow) maxInWindow = count;
-      }
-      return { id, name: v.name, phone: v.phone, requestsIn24h: maxInWindow, totalRequests: v.times.length, inrTotal: v.inrTotal };
-    })
+    .map(([id, v]) => ({
+      id,
+      name: v.name,
+      phone: v.phone,
+      requestsIn24h: maxEventsInWindow(v.times, 24 * 60 * 60 * 1000),
+      totalRequests: v.times.length,
+      inrTotal: v.inrTotal,
+    }))
     .filter((u) => u.requestsIn24h >= 3)
     .sort((a, b) => b.requestsIn24h - a.requestsIn24h)
     .slice(0, 50);

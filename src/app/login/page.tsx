@@ -24,7 +24,11 @@ function LoginForm() {
     const res = await signIn("credentials", { phone, password, redirect: false });
     setLoading(false);
     if (res?.error) {
-      setError("Invalid phone number or password");
+      setError(
+        res.code === "locked"
+          ? "Too many attempts. Try again in a few minutes, or reset your password."
+          : "Invalid phone number or password"
+      );
       return;
     }
     router.push("/dashboard");
@@ -47,6 +51,9 @@ function LoginForm() {
             className="rounded-[10px] border border-[#e3d6b4] px-3.5 py-3 text-sm"
           />
           <PasswordInput value={password} onChange={setPassword} autoComplete="current-password" />
+          <Link href="/forgot-password" className="-mt-1 text-xs font-semibold text-[#a23b2e]">
+            Forgot password?
+          </Link>
           {error && <p className="text-sm font-medium text-red-600">{error}</p>}
           <button
             disabled={loading}

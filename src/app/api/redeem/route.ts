@@ -3,12 +3,7 @@ import { db } from "@/db";
 import { users, pointsLedger, redemptions } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { requireUserId, getPointsBalance } from "@/lib/current-user";
-
-const REDEEM_OPTIONS: Record<number, number> = {
-  500: 50,
-  1000: 100,
-  2500: 260,
-};
+import { inrForPoints } from "@/lib/redeem-tiers";
 
 export async function POST(req: NextRequest) {
   const userId = await requireUserId();
@@ -25,7 +20,7 @@ export async function POST(req: NextRequest) {
 
   const body = await req.json().catch(() => null);
   const points = Number(body?.points);
-  const inrAmount = REDEEM_OPTIONS[points];
+  const inrAmount = inrForPoints(points);
   if (!inrAmount) {
     return NextResponse.json({ error: "Invalid redemption tier" }, { status: 400 });
   }

@@ -10,6 +10,8 @@ type Offer = {
   category: string;
   pointsPerConversion: number;
   payoutLabel: string | null;
+  active: number;
+  externalUrl: string | null;
 };
 
 export default function AdminSettingsPage() {
@@ -17,11 +19,20 @@ export default function AdminSettingsPage() {
   const [forbidden, setForbidden] = useState(false);
   const [signupBonus, setSignupBonus] = useState("");
   const [referrerBonus, setReferrerBonus] = useState("");
+  const [requireOtp, setRequireOtp] = useState(false);
   const [savingBonuses, setSavingBonuses] = useState(false);
   const [offers, setOffers] = useState<Offer[] | null>(null);
   const [editingOffers, setEditingOffers] = useState<Record<string, string>>({});
   const [savingOfferId, setSavingOfferId] = useState<string | null>(null);
+  const [togglingOfferId, setTogglingOfferId] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+
+  const [newOfferName, setNewOfferName] = useState("");
+  const [newOfferCategory, setNewOfferCategory] = useState("");
+  const [newOfferPoints, setNewOfferPoints] = useState("");
+  const [newOfferPayout, setNewOfferPayout] = useState("");
+  const [newOfferExternalUrl, setNewOfferExternalUrl] = useState("");
+  const [creatingOffer, setCreatingOffer] = useState(false);
 
   const load = useCallback(async () => {
     const [settingsRes, offersRes] = await Promise.all([fetch("/api/admin/settings"), fetch("/api/admin/offers")]);
@@ -33,6 +44,7 @@ export default function AdminSettingsPage() {
       const d = await settingsRes.json();
       setSignupBonus(d.values.signup_bonus);
       setReferrerBonus(d.values.referrer_bonus);
+      setRequireOtp(d.values.require_signup_otp === "true");
     }
     if (offersRes.ok) {
       const d = await offersRes.json();
@@ -55,7 +67,9 @@ export default function AdminSettingsPage() {
     const res = await fetch("/api/admin/settings", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ values: { signup_bonus: signupBonus, referrer_bonus: referrerBonus } }),
+      body: JSON.stringify({
+        values: { signup_bonus: signupBonus, referrer_bonus: referrerBonus, require_signup_otp: requireOtp },
+      }),
     });
     const data = await res.json();
     setSavingBonuses(false);
@@ -80,6 +94,52 @@ export default function AdminSettingsPage() {
         delete next[id];
         return next;
       });
+      load();
+    } else {
+      setToast(data.error ?? "Could not update offer");
+    }
+  }
+
+  async function createOffer(e: React.FormEvent) {
+    e.preventDefault();
+    setCreatingOffer(true);
+    const res = await fetch("/api/admin/offers", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: newOfferName,
+        category: newOfferCategory,
+        pointsPerConversion: newOfferPoints,
+        payoutLabel: newOfferPayout || undefined,
+        externalUrl: newOfferExternalUrl || undefined,
+      }),
+    });
+    const data = await res.json();
+    setCreatingOffer(false);
+    if (res.ok) {
+      setToast("Offer added");
+      setNewOfferName("");
+      setNewOfferCategory("");
+      setNewOfferPoints("");
+      setNewOfferPayout("");
+      setNewOfferExternalUrl("");
+      load();
+    } else {
+      setToast(data.error ?? "Could not add offer");
+    }
+  }
+
+  async function toggleOffer(id: string, active: boolean) {
+    setTogglingOfferId(id);
+    const res = await fetch(`/api/admin/offers/${id}`, {
+      method: active ? "PATCH" : "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: active ? JSON.stringify({ active: true }) : undefined,
+    });
+    const data = await res.json();
+    setTogglingOfferId(null);
+    if (res.ok) {
+      setToast(active ? "Offer reactivated" : "Offer removed");
       load();
     } else {
       setToast(data.error ?? "Could not update offer");
@@ -129,7 +189,93 @@ export default function AdminSettingsPage() {
         </button>
       </div>
 
-      <h3 className="mb-3 font-bold text-[#2a2319]">Partner offers — points per conversion</h3>
+      <h3 className="mb-3 font-bold text-[#2a2319]">Signup security</h3>
+      <div className="mb-8 rounded-sm border border-[#2a2319]/15 bg-[#fbf6ea] p-5">
+        <label className="flex items-start gap-3 text-sm">
+          <input
+            type="checkbox"
+            checked={requireOtp}
+            onChange={(e) => setRequireOtp(e.target.checked)}
+            className="mt-0.5 h-4 w-4"
+          />
+          <span>
+            <span className="font-semibold text-[#2a2319]">Require phone verification (OTP) at signup</span>
+            <br />
+            <span className="text-xs text-[#6b5a3f]">
+              Off by default: no real SMS provider is configured yet (see <code>src/lib/sms.ts</code>), so codes
+              aren&apos;t actually delivered to phones — turning this on would lock real users out. Wire up a
+              provider first, then enable it. Saved with the button below.
+            </span>
+          </span>
+        </label>
+      </div>
+
+      <h3 className="mb-3 font-bold text-[#2a2319]">Partner offers</h3>
+      <form
+        onSubmit={createOffer}
+        className="mb-4 flex flex-col gap-3 rounded-sm border border-[#2a2319]/15 bg-[#fbf6ea] p-5 sm:flex-row sm:flex-wrap sm:items-end"
+      >
+        <label className="flex flex-1 flex-col gap-1.5 text-sm" style={{ minWidth: 140 }}>
+          <span className="font-semibold text-[#2a2319]">Name</span>
+          <input
+            required
+            value={newOfferName}
+            onChange={(e) => setNewOfferName(e.target.value)}
+            placeholder="e.g. QuickBank Savings"
+            className="rounded-[10px] border border-[#e3d6b4] bg-white px-3 py-2 text-sm"
+          />
+        </label>
+        <label className="flex flex-1 flex-col gap-1.5 text-sm" style={{ minWidth: 120 }}>
+          <span className="font-semibold text-[#2a2319]">Category</span>
+          <input
+            required
+            value={newOfferCategory}
+            onChange={(e) => setNewOfferCategory(e.target.value)}
+            placeholder="e.g. Banking"
+            className="rounded-[10px] border border-[#e3d6b4] bg-white px-3 py-2 text-sm"
+          />
+        </label>
+        <label className="flex flex-col gap-1.5 text-sm" style={{ width: 150 }}>
+          <span className="font-semibold text-[#2a2319]">Points / conversion</span>
+          <input
+            required
+            value={newOfferPoints}
+            onChange={(e) => setNewOfferPoints(e.target.value)}
+            placeholder="100"
+            className="rounded-[10px] border border-[#e3d6b4] bg-white px-3 py-2 font-mono text-sm"
+          />
+        </label>
+        <label className="flex flex-1 flex-col gap-1.5 text-sm" style={{ minWidth: 140 }}>
+          <span className="font-semibold text-[#2a2319]">Payout label (optional)</span>
+          <input
+            value={newOfferPayout}
+            onChange={(e) => setNewOfferPayout(e.target.value)}
+            placeholder="e.g. per approved account"
+            className="rounded-[10px] border border-[#e3d6b4] bg-white px-3 py-2 text-sm"
+          />
+        </label>
+        <label className="flex flex-1 flex-col gap-1.5 text-sm" style={{ minWidth: 200 }}>
+          <span className="font-semibold text-[#2a2319]">External referral URL (optional)</span>
+          <input
+            value={newOfferExternalUrl}
+            onChange={(e) => setNewOfferExternalUrl(e.target.value)}
+            placeholder="https://partner.example.com/invite/..."
+            className="rounded-[10px] border border-[#e3d6b4] bg-white px-3 py-2 text-sm"
+          />
+        </label>
+        <p className="w-full text-xs text-[#6b5a3f]">
+          Leave this blank for a simulated offer (our own demo signup page). Set it for a real outside partner (like
+          an exchange&apos;s own referral link) — visitors are sent there to actually sign up, then self-confirm
+          completion back on our site, since we have no webhook from a partner we don&apos;t have a real deal with.
+        </p>
+        <button
+          disabled={creatingOffer}
+          className="rounded-xl bg-[#a23b2e] px-5 py-2.5 text-sm font-bold text-white disabled:opacity-60"
+        >
+          {creatingOffer ? "Adding…" : "Add offer"}
+        </button>
+      </form>
+
       <div className="overflow-hidden rounded-sm border border-[#2a2319]/15 bg-[#fbf6ea]">
         {!offers ? (
           <div className="px-4 py-8 text-center text-[#6b5a3f]">Loading…</div>
@@ -140,12 +286,13 @@ export default function AdminSettingsPage() {
                 <th className="px-4 py-3">Offer</th>
                 <th className="px-4 py-3">Category</th>
                 <th className="px-4 py-3">Points / conversion</th>
+                <th className="px-4 py-3">Status</th>
                 <th className="px-4 py-3">Action</th>
               </tr>
             </thead>
             <tbody>
               {offers.map((o) => (
-                <tr key={o.id} className="border-b border-[#2a2319]/10 last:border-none">
+                <tr key={o.id} className={`border-b border-[#2a2319]/10 last:border-none ${o.active ? "" : "opacity-50"}`}>
                   <td className="px-4 py-3.5 font-semibold">{o.name}</td>
                   <td className="px-4 py-3.5 text-xs text-[#6b5a3f]">{o.category}</td>
                   <td className="px-4 py-3.5">
@@ -155,14 +302,24 @@ export default function AdminSettingsPage() {
                       className="w-24 rounded border border-[#e3d6b4] bg-white px-2 py-1 font-mono"
                     />
                   </td>
+                  <td className="px-4 py-3.5 text-xs">{o.active ? "Active" : "Inactive"}</td>
                   <td className="px-4 py-3.5">
-                    <button
-                      disabled={savingOfferId === o.id || editingOffers[o.id] === undefined}
-                      onClick={() => saveOffer(o.id)}
-                      className="rounded-lg bg-[#1f4035] px-3 py-1.5 text-xs font-bold text-white disabled:opacity-40"
-                    >
-                      Save
-                    </button>
+                    <div className="flex gap-1.5">
+                      <button
+                        disabled={savingOfferId === o.id || editingOffers[o.id] === undefined}
+                        onClick={() => saveOffer(o.id)}
+                        className="rounded-lg bg-[#1f4035] px-3 py-1.5 text-xs font-bold text-white disabled:opacity-40"
+                      >
+                        Save
+                      </button>
+                      <button
+                        disabled={togglingOfferId === o.id}
+                        onClick={() => toggleOffer(o.id, !o.active)}
+                        className="rounded-lg border border-[#a23b2e] px-3 py-1.5 text-xs font-bold text-[#a23b2e] disabled:opacity-40"
+                      >
+                        {o.active ? "Remove" : "Reactivate"}
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}

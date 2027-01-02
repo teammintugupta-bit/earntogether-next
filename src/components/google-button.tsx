@@ -2,7 +2,10 @@
 
 import { signIn } from "next-auth/react";
 
-export default function GoogleButton({ callbackUrl = "/dashboard" }: { callbackUrl?: string }) {
+export default function GoogleButton({ callbackUrl = "/dashboard", ref }: { callbackUrl?: string; ref?: string }) {
+  const finalCallbackUrl = ref
+    ? `/api/auth/claim-referral?ref=${encodeURIComponent(ref)}&dest=${encodeURIComponent(callbackUrl)}`
+    : callbackUrl;
   return (
     <>
       <div className="my-4 flex items-center gap-3 text-xs text-[#9c8f6c]">
@@ -12,7 +15,7 @@ export default function GoogleButton({ callbackUrl = "/dashboard" }: { callbackU
       </div>
       <button
         type="button"
-        onClick={() => signIn("google", { callbackUrl })}
+        onClick={() => signIn("google", { callbackUrl: finalCallbackUrl })}
         className="flex w-full items-center justify-center gap-2.5 rounded-xl border border-[#e3d6b4] bg-white py-3 text-sm font-bold text-[#2a2319] hover:bg-[#f1e8d4]"
       >
         <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">

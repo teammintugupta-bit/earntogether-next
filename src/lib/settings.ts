@@ -7,7 +7,14 @@ import { eq } from "drizzle-orm";
 export const SETTINGS_DEFAULTS = {
   signup_bonus: "20",
   referrer_bonus: "50",
+  // Off by default: no real SMS provider is wired up yet (see src/lib/sms.ts),
+  // so turning this on before configuring one would lock real users out of
+  // signup. Flip it on from /admin/settings once SMS_PROVIDER_API_KEY works.
+  require_signup_otp: "false",
 } as const;
+
+export const NUMERIC_SETTING_KEYS = ["signup_bonus", "referrer_bonus"] as const;
+export const BOOLEAN_SETTING_KEYS = ["require_signup_otp"] as const;
 
 export type SettingKey = keyof typeof SETTINGS_DEFAULTS;
 
@@ -20,6 +27,10 @@ export async function getSettingNumber(key: SettingKey): Promise<number> {
   const value = await getSetting(key);
   const n = Number(value);
   return Number.isFinite(n) ? n : Number(SETTINGS_DEFAULTS[key]);
+}
+
+export async function getSettingBoolean(key: SettingKey): Promise<boolean> {
+  return (await getSetting(key)) === "true";
 }
 
 export async function getAllSettings(): Promise<Record<SettingKey, string>> {

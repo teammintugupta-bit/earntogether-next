@@ -18,6 +18,9 @@ export default function WalletPage() {
   const [savingUpi, setSavingUpi] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [redeeming, setRedeeming] = useState<number | null>(null);
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [changingPassword, setChangingPassword] = useState(false);
 
   const load = useCallback(async () => {
     if (status !== "authenticated") return;
@@ -71,6 +74,25 @@ export default function WalletPage() {
       load();
     } else {
       setToast(data.error ?? "Could not redeem");
+    }
+  }
+
+  async function changePassword(e: React.FormEvent) {
+    e.preventDefault();
+    setChangingPassword(true);
+    const res = await fetch("/api/account/change-password", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ currentPassword, newPassword }),
+    });
+    const data = await res.json();
+    setChangingPassword(false);
+    if (res.ok) {
+      setToast("Password updated");
+      setCurrentPassword("");
+      setNewPassword("");
+    } else {
+      setToast(data.error ?? "Could not update password");
     }
   }
 
@@ -151,6 +173,38 @@ export default function WalletPage() {
         Redemptions are marked pending until manually processed to your UPI ID while real payout
         integration is being set up.
       </p>
+
+      <div className="mt-9 rounded-sm border border-[#2a2319]/15 bg-[#fbf6ea] p-5">
+        <h3 className="mb-1 font-bold">Change password</h3>
+        <p className="mb-3 text-[13px] text-[#6b5a3f]">Only applies if you log in with a phone number and password.</p>
+        <form onSubmit={changePassword} className="flex flex-col gap-2.5 sm:max-w-sm">
+          <input
+            type="password"
+            required
+            value={currentPassword}
+            onChange={(e) => setCurrentPassword(e.target.value)}
+            placeholder="Current password"
+            autoComplete="current-password"
+            className="rounded-[9px] border border-[#e3d6b4] px-3 py-2.5 text-sm"
+          />
+          <input
+            type="password"
+            required
+            minLength={6}
+            value={newPassword}
+            onChange={(e) => setNewPassword(e.target.value)}
+            placeholder="New password"
+            autoComplete="new-password"
+            className="rounded-[9px] border border-[#e3d6b4] px-3 py-2.5 text-sm"
+          />
+          <button
+            disabled={changingPassword}
+            className="rounded-[9px] bg-[#2a2319] py-2.5 text-sm font-bold text-white disabled:opacity-60"
+          >
+            {changingPassword ? "Updating…" : "Update password"}
+          </button>
+        </form>
+      </div>
 
       {toast && (
         <div className="fixed bottom-6 left-1/2 -translate-x-1/2 rounded-xl bg-[#2a2319] px-5 py-3 text-sm font-semibold text-white shadow-lg">

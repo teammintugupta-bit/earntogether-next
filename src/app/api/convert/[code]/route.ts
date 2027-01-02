@@ -1,47 +1,40 @@
 import { NextRequest, NextResponse } from "next/server";
-import { db } from "@/db";
-import { referralLinks, offers, conversions, pointsLedger } from "@/db/schema";
-import { eq, and } from "drizzle-orm";
+import { creditConversion } from "@/lib/convert";
+import { verifySignature } from "@/lib/webhook-auth";
 
-// In production this would be called server-to-server by the partner
-// (ShopKart, SecureLife, etc.) via a signed webhook once a referred
-// visitor actually completes a signup/purchase on their site. For this
-// demo, the /go landing page calls it directly when the visitor submits
-// the simulated signup form.
+// Real partner webhook (ShopKart, SecureLife, etc.): called server-to-server
+// once a referred visitor actually completes a signup/purchase on the
+// partner's site. Requires an HMAC-SHA256 signature over the raw request
+// body in the `x-signature` header, keyed by PARTNER_WEBHOOK_SECRET, so only
+// a partner who holds the shared secret can credit a conversion.
+// (The existing client-side demo flow uses /api/go/complete/[code] instead,
+// which has no partner secret to check.)
 export async function POST(req: NextRequest, { params }: { params: Promise<{ code: string }> }) {
   const { code } = await params;
 
-  const [link] = await db.select().from(referralLinks).where(eq(referralLinks.code, code)).limit(1);
-  if (!link) {
-    return NextResponse.json({ error: "Unknown referral code" }, { status: 404 });
+  const secret = process.env.PARTNER_WEBHOOK_SECRET;
+  if (!secret) {
+    return NextResponse.json({ error: "Webhook not configured" }, { status: 500 });
   }
 
-  const [offer] = await db.select().from(offers).where(eq(offers.id, link.offerId)).limit(1);
-  if (!offer) {
-    return NextResponse.json({ error: "Offer not found" }, { status: 404 });
+  const rawBody = await req.text();
+  const signature = req.headers.get("x-signature");
+  if (!verifySignature(secret, rawBody, signature)) {
+    return NextResponse.json({ error: "Invalid signature" }, { status: 401 });
   }
 
-  const forwardedFor = req.headers.get("x-forwarded-for");
-  const ip = forwardedFor?.split(",")[0]?.trim() ?? "unknown";
-
-  // Fraud guard: one "conversion" per visitor (IP) per link. A real partner
-  // webhook would carry its own idempotency key; this is the demo stand-in
-  // that stops someone from calling this endpoint in a loop to farm points.
-  const [already] = await db
-    .select({ id: conversions.id })
-    .from(conversions)
-    .where(and(eq(conversions.linkId, link.id), eq(conversions.ip, ip)))
-    .limit(1);
-  if (already) {
-    return NextResponse.json({ error: "This signup has already been counted" }, { status: 409 });
+  let ip = "unknown";
+  try {
+    const body = rawBody ? JSON.parse(rawBody) : {};
+    if (typeof body?.ip === "string" && body.ip) ip = body.ip;
+  } catch {
+    // no body or invalid JSON — fall back to the request's own IP below
+  }
+  if (ip === "unknown") {
+    ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
   }
 
-  await db.insert(conversions).values({ linkId: link.id, pointsAwarded: offer.pointsPerConversion, ip });
-  await db.insert(pointsLedger).values({
-    userId: link.userId,
-    change: offer.pointsPerConversion,
-    reason: `Referral joined ${offer.name}`,
-  });
-
-  return NextResponse.json({ ok: true, pointsAwarded: offer.pointsPerConversion, offerName: offer.name });
+  const result = await creditConversion(code, ip);
+  if (!result.ok) return NextResponse.json({ error: result.error }, { status: result.status });
+  return NextResponse.json({ ok: true, pointsAwarded: result.pointsAwarded, offerName: result.offerName });
 }

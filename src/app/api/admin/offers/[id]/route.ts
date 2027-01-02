@@ -11,14 +11,41 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   const { id } = await params;
   const body = await req.json().catch(() => null);
 
-  const pointsPerConversion = Number(body?.pointsPerConversion);
-  if (!Number.isFinite(pointsPerConversion) || pointsPerConversion < 0) {
-    return NextResponse.json({ error: "Points per conversion must be a non-negative number" }, { status: 400 });
-  }
-
   const [offer] = await db.select().from(offers).where(eq(offers.id, id)).limit(1);
   if (!offer) return NextResponse.json({ error: "Offer not found" }, { status: 404 });
 
-  await db.update(offers).set({ pointsPerConversion: Math.round(pointsPerConversion) }).where(eq(offers.id, id));
+  const updates: { pointsPerConversion?: number; active?: number } = {};
+
+  if (body?.pointsPerConversion !== undefined) {
+    const pointsPerConversion = Number(body.pointsPerConversion);
+    if (!Number.isFinite(pointsPerConversion) || pointsPerConversion < 0) {
+      return NextResponse.json({ error: "Points per conversion must be a non-negative number" }, { status: 400 });
+    }
+    updates.pointsPerConversion = Math.round(pointsPerConversion);
+  }
+
+  if (body?.active !== undefined) {
+    updates.active = body.active ? 1 : 0;
+  }
+
+  if (Object.keys(updates).length === 0) {
+    return NextResponse.json({ error: "Nothing to update" }, { status: 400 });
+  }
+
+  await db.update(offers).set(updates).where(eq(offers.id, id));
+  return NextResponse.json({ ok: true });
+}
+
+// Soft-delete: inactive offers are hidden from users (no new referral links
+// for them) but keep their history — past conversions/links stay intact.
+export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const adminId = await requireAdminId();
+  if (!adminId) return NextResponse.json({ error: "Not authorized" }, { status: 403 });
+
+  const { id } = await params;
+  const [offer] = await db.select().from(offers).where(eq(offers.id, id)).limit(1);
+  if (!offer) return NextResponse.json({ error: "Offer not found" }, { status: 404 });
+
+  await db.update(offers).set({ active: 0 }).where(eq(offers.id, id));
   return NextResponse.json({ ok: true });
 }

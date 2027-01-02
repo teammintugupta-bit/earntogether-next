@@ -1,12 +1,17 @@
-import NextAuth from "next-auth";
+import NextAuth, { CredentialsSignin } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import Google from "next-auth/providers/google";
 import bcrypt from "bcryptjs";
 import { nanoid } from "nanoid";
 import { db } from "@/db";
-import { users, pointsLedger } from "@/db/schema";
-import { eq } from "drizzle-orm";
+import { users, pointsLedger, loginAttempts } from "@/db/schema";
+import { eq, and, gt } from "drizzle-orm";
 import { getSettingNumber } from "@/lib/settings";
+import { shouldLockOut, LOGIN_LOCKOUT_WINDOW_MS } from "@/lib/rate-limit";
+
+class LockedOut extends CredentialsSignin {
+  code = "locked";
+}
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
   session: { strategy: "jwt" },
@@ -24,13 +29,26 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         const password = String(credentials?.password ?? "");
         if (!phone || !password) return null;
 
+        const windowStart = new Date(Date.now() - LOGIN_LOCKOUT_WINDOW_MS);
+        const recentFailures = await db
+          .select({ createdAt: loginAttempts.createdAt })
+          .from(loginAttempts)
+          .where(and(eq(loginAttempts.phone, phone), eq(loginAttempts.success, 0), gt(loginAttempts.createdAt, windowStart)));
+
+        if (shouldLockOut(recentFailures.map((r) => r.createdAt))) {
+          throw new LockedOut();
+        }
+
         const [user] = await db.select().from(users).where(eq(users.phone, phone)).limit(1);
-        if (!user || !user.passwordHash) return null;
+        const valid = user?.passwordHash ? await bcrypt.compare(password, user.passwordHash) : false;
 
-        const valid = await bcrypt.compare(password, user.passwordHash);
-        if (!valid) return null;
+        if (!valid) {
+          await db.insert(loginAttempts).values({ phone, success: 0 });
+          return null;
+        }
 
-        return { id: String(user.id), name: user.name, phone: user.phone };
+        await db.insert(loginAttempts).values({ phone, success: 1 });
+        return { id: String(user!.id), name: user!.name, phone: user!.phone };
       },
     }),
     ...(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET

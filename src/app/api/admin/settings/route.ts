@@ -1,6 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdminId } from "@/lib/current-user";
-import { getAllSettings, setSetting, SETTINGS_DEFAULTS, type SettingKey } from "@/lib/settings";
+import {
+  getAllSettings,
+  setSetting,
+  SETTINGS_DEFAULTS,
+  NUMERIC_SETTING_KEYS,
+  BOOLEAN_SETTING_KEYS,
+  type SettingKey,
+} from "@/lib/settings";
 
 export async function GET() {
   const adminId = await requireAdminId();
@@ -21,13 +28,17 @@ export async function PATCH(req: NextRequest) {
   }
 
   for (const key of Object.keys(SETTINGS_DEFAULTS) as SettingKey[]) {
-    if (key in updates) {
-      const raw = updates[key];
+    if (!(key in updates)) continue;
+    const raw = updates[key];
+
+    if ((NUMERIC_SETTING_KEYS as readonly string[]).includes(key)) {
       const n = Number(raw);
       if (!Number.isFinite(n) || n < 0) {
         return NextResponse.json({ error: `${key.replace(/_/g, " ")} must be a non-negative number` }, { status: 400 });
       }
       await setSetting(key, String(Math.round(n)));
+    } else if ((BOOLEAN_SETTING_KEYS as readonly string[]).includes(key)) {
+      await setSetting(key, raw === true || raw === "true" ? "true" : "false");
     }
   }
 

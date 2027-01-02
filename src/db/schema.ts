@@ -71,6 +71,11 @@ export const offers = mysqlTable("offers", {
   initials: varchar("initials", { length: 4 }),
   pointsPerConversion: int("points_per_conversion").notNull(),
   payoutLabel: varchar("payout_label", { length: 60 }),
+  active: int("active").default(1).notNull(), // 0/1 — inactive offers are hidden from users but keep their history
+  // Set for a real outside partner (e.g. an exchange's own referral link):
+  // /r/[code] sends the visitor straight there instead of the simulated
+  // /go demo page, and the visitor self-confirms completion on return.
+  externalUrl: varchar("external_url", { length: 500 }),
 });
 
 export const offersRelations = relations(offers, ({ many }) => ({
@@ -185,3 +190,55 @@ export const settings = mysqlTable("settings", {
   value: varchar("value", { length: 255 }).notNull(),
   updatedAt: timestamp("updated_at").defaultNow().onUpdateNow().notNull(),
 });
+
+// ---------- Password reset requests: self-serve request, admin-resolved ----------
+// No SMS/email sending is wired up yet, so a user "requests" a reset here and
+// an admin generates + relays a temporary password from /admin/access.
+export const passwordResetRequests = mysqlTable(
+  "password_reset_requests",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    userId: int("user_id").notNull(),
+    phone: varchar("phone", { length: 20 }).notNull(),
+    status: mysqlEnum("status", ["pending", "resolved"]).default("pending").notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    resolvedAt: timestamp("resolved_at"),
+  },
+  (table) => ({
+    userIdx: index("reset_user_idx").on(table.userId),
+  })
+);
+
+// ---------- Phone OTPs: infrastructure for signup verification ----------
+// Off by default (see settings.require_signup_otp). The `sendSms` function in
+// src/lib/sms.ts is a stub until a real SMS provider is configured, so turning
+// this on without one would lock real users out of signup.
+export const phoneOtps = mysqlTable(
+  "phone_otps",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    phone: varchar("phone", { length: 20 }).notNull(),
+    code: varchar("code", { length: 6 }).notNull(),
+    expiresAt: timestamp("expires_at").notNull(),
+    verified: int("verified").default(0).notNull(),
+    attempts: int("attempts").default(0).notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => ({
+    phoneIdx: index("otp_phone_idx").on(table.phone),
+  })
+);
+
+// ---------- Login attempts: DB-backed so lockouts survive across serverless instances ----------
+export const loginAttempts = mysqlTable(
+  "login_attempts",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    phone: varchar("phone", { length: 20 }).notNull(),
+    success: int("success").notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => ({
+    phoneIdx: index("login_attempt_phone_idx").on(table.phone),
+  })
+);

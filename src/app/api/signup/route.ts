@@ -3,9 +3,10 @@ import bcrypt from "bcryptjs";
 import { nanoid } from "nanoid";
 import { z } from "zod";
 import { db } from "@/db";
-import { users, pointsLedger } from "@/db/schema";
-import { eq } from "drizzle-orm";
-import { getSettingNumber } from "@/lib/settings";
+import { users, pointsLedger, phoneOtps } from "@/db/schema";
+import { eq, and, desc } from "drizzle-orm";
+import { getSettingNumber, getSettingBoolean } from "@/lib/settings";
+import { isOtpExpired } from "@/lib/otp";
 
 const schema = z.object({
   name: z.string().trim().min(2, "Name is too short"),
@@ -31,6 +32,20 @@ export async function POST(req: NextRequest) {
   const [existing] = await db.select().from(users).where(eq(users.phone, phone)).limit(1);
   if (existing) {
     return NextResponse.json({ error: "An account with this phone number already exists" }, { status: 409 });
+  }
+
+  if (await getSettingBoolean("require_signup_otp")) {
+    const [otp] = await db
+      .select()
+      .from(phoneOtps)
+      .where(and(eq(phoneOtps.phone, phone), eq(phoneOtps.verified, 1)))
+      .orderBy(desc(phoneOtps.createdAt))
+      .limit(1);
+    if (!otp || isOtpExpired(otp.expiresAt)) {
+      return NextResponse.json({ error: "Verify your phone number first" }, { status: 400 });
+    }
+    // Consume it so the same verified code can't be replayed for another signup.
+    await db.update(phoneOtps).set({ verified: 0 }).where(eq(phoneOtps.id, otp.id));
   }
 
   let referrer: { id: number } | null = null;
